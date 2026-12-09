@@ -25,7 +25,9 @@ public final class EmptyBlockCheck implements Check {
   @Override public String htmlDescription() {
     return "<p>A function or an <code>if</code>, <code>elif</code>, <code>else</code>, <code>for</code> or "
         + "<code>while</code> block that contains only <code>pass</code> is either unfinished or unnecessary. "
-        + "Complete it, remove it, or add a comment inside it that explains why it is empty.</p>";
+        + "Complete it, remove it, or add a comment inside it that explains why it is empty.</p>"
+        + Check.exceptions("A block with a comment inside it or after its <code>pass</code> is not reported, nor are "
+            + "match branches, lambdas and property accessors.");
   }
 
   @Override public List<Violation> check(SourceFile file, int unused) {

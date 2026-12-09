@@ -17,7 +17,8 @@ public final class ParameterCountCheck implements Check {
   @Override public String htmlDescription() {
     return "<p>A function should not have more parameters than the limit (default 7); a variadic "
         + "<code>...args</code> counts as one.</p><p>Long parameter lists are hard to read and to call correctly; "
-        + "group related values into a class, a resource or a dictionary.</p>";
+        + "group related values into a class, a resource or a dictionary.</p>"
+        + Check.exceptions("Lambdas are not checked.");
   }
 
   @Override public List<Violation> check(SourceFile file, int maximum) {

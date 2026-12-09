@@ -28,7 +28,11 @@ public final class NestingDepthCheck implements Check {
   @Override public String htmlDescription() {
     return "<p>Nested <code>if</code>, <code>elif</code>, <code>else</code>, <code>for</code>, <code>while</code> and "
         + "<code>match</code> statements should not go deeper than the limit (default 3). Deep nesting makes code "
-        + "hard to follow; return early or extract functions instead.</p>";
+        + "hard to follow; return early or extract functions instead.</p>"
+        + Check.exceptions("Each function, accessor, lambda and inner class body starts again at depth 0, so a "
+            + "lambda's nesting does not add to the function around it. Only the outermost statement beyond the limit "
+            + "is reported, not the statements nested inside it; a <code>match</code> beyond the limit is reported "
+            + "through the statements inside its branches.");
   }
 
   @Override public List<Violation> check(SourceFile file, int maximum) {

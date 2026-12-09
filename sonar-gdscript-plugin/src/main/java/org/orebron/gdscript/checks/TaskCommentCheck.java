@@ -17,7 +17,9 @@ public final class TaskCommentCheck implements Check {
 
   @Override public String htmlDescription() {
     return "<p>Comments with an uppercase <code>TODO</code> or <code>FIXME</code> tag mark unfinished work. "
-        + "This rule lists them so that they are completed or tracked elsewhere.</p>";
+        + "This rule lists them so that they are completed or tracked elsewhere.</p>"
+        + Check.exceptions("Tags inside strings, lowercase <code>todo</code> and <code>fixme</code>, and longer words "
+            + "such as <code>TODOS</code> are not reported.");
   }
 
   @Override public List<Violation> check(SourceFile file, int unused) {

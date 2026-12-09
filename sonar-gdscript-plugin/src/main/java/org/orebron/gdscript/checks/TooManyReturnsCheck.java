@@ -21,7 +21,9 @@ public final class TooManyReturnsCheck implements Check {
   @Override public String htmlDescription() {
     return "<p>Many exit points make a function hard to follow: each one is a path to keep in mind when reading or "
         + "changing it. Keep the number of <code>return</code> statements under the limit (default 3), for example "
-        + "by extracting the checks into smaller functions.</p>";
+        + "by extracting the checks into smaller functions.</p>"
+        + Check.exceptions("A <code>return</code> inside a lambda belongs to the lambda and does not count for the "
+            + "function around it. Lambdas themselves are not checked.");
   }
 
   @Override public List<Violation> check(SourceFile file, int maximum) {

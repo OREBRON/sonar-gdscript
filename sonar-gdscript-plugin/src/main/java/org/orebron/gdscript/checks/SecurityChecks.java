@@ -30,9 +30,16 @@ final class SecurityChecks {
       return calls == null ? List.of() : find(calls, file);
     }
 
-    static String review(String risk, String questions, String fix) {
+    static String review(String risk, String questions, String fix, String exceptions) {
       return "<p>" + risk + "</p><h2>Ask Yourself Whether</h2><ul>" + questions + "</ul><h2>Recommended Secure Coding Practices</h2><p>"
-          + fix + "</p>";
+          + fix + "</p>" + Check.exceptions(exceptions);
+    }
+
+    /** What a rule matched on an engine class leaves out without types (security plan level L1). */
+    static String engineScope(String example) {
+      return "Only members written directly on the engine class are reported, such as <code>{example}</code>. The same "
+          + "name after another object and a dot, and any use in a file that declares its own name spelled like "
+          + "the engine class, are left out: without types the analyzer cannot tell them apart.".replace("{example}", example);
     }
   }
 
@@ -50,7 +57,8 @@ final class SecurityChecks {
           "<li>Can a player, a mod, a save file or the network influence the program or its arguments?</li>"
           + "<li>Is the program found through <code>PATH</code>, where another program could take its place?</li>",
           "Run only fixed programs by absolute path, pass arguments as separate array elements, and never build "
-          + "them from untrusted data.");
+          + "them from untrusted data.",
+          "A call that <code>shell-command</code> reports is not reported again here. " + engineScope("OS.execute"));
     }
 
     @Override List<Violation> find(Calls calls, SourceFile file) {
@@ -83,7 +91,11 @@ final class SecurityChecks {
           + "any command.",
           "<li>Can any part of the command come from a player, a mod, a save file or the network?</li>",
           "Run the program directly with each argument as its own array element instead of going through a shell, "
-          + "or allow only fixed commands.");
+          + "or allow only fixed commands.",
+          "Only a shell or interpreter named by a string literal, with its command-string option (<code>-c</code>, "
+          + "<code>/C</code>, <code>-Command</code>, <code>-e</code>, ...) in an array literal, is checked: a command "
+          + "that is a string literal or a constant of this file is not reported, nor are arguments passed in a "
+          + "variable or other programs. " + engineScope("OS.execute"));
     }
 
     @Override List<Violation> find(Calls calls, SourceFile file) {
@@ -121,7 +133,8 @@ final class SecurityChecks {
           + "program is registered: a web page, a file or another program.",
           "<li>Can the URI or path come from a player, a mod, a save file or the network?</li>"
           + "<li>Could it use a scheme other than <code>https</code>, or point to an executable file?</li>",
-          "Open only fixed URIs, or check the scheme and host against an allow-list first.");
+          "Open only fixed URIs, or check the scheme and host against an allow-list first.",
+          "An argument that is a string literal or a constant of this file is not reported. " + engineScope("OS.shell_open"));
     }
 
     @Override List<Violation> find(Calls calls, SourceFile file) {
@@ -144,7 +157,9 @@ final class SecurityChecks {
           + "with access to everything the page can reach.",
           "<li>Can any part of the code come from a player, the URL, a save file or the network?</li>",
           "Evaluate only constant code, and pass data through <code>JavaScriptBridge.get_interface</code> and "
-          + "callbacks instead of building code strings.");
+          + "callbacks instead of building code strings.",
+          "An argument that is a string literal or a constant of this file is not reported. "
+          + engineScope("JavaScriptBridge.eval"));
     }
 
     @Override List<Violation> find(Calls calls, SourceFile file) {
@@ -168,7 +183,8 @@ final class SecurityChecks {
           "<li>Can the pack come from a download, a mod folder or another place a player or attacker can write to?</li>"
           + "<li>Is the pack's origin verified, for example with a signature, before it is loaded?</li>",
           "Load only packs shipped with the game or verified against a trusted signature, and load them with "
-          + "<code>replace_files</code> set to <code>false</code>.");
+          + "<code>replace_files</code> set to <code>false</code>.",
+          engineScope("ProjectSettings.load_resource_pack"));
     }
 
     @Override List<Violation> find(Calls calls, SourceFile file) {
@@ -192,7 +208,10 @@ final class SecurityChecks {
           + "whoever produced the data.",
           "<li>Can the data come from a save file a player can edit, a mod, or the network?</li>",
           "Decode untrusted data without objects (<code>bytes_to_var</code>, <code>base64_to_variant(data)</code>, "
-          + "JSON), and build objects from plain values yourself.");
+          + "JSON), and build objects from plain values yourself.",
+          "<code>Marshalls.base64_to_variant</code> is reported only when its second argument is the literal "
+          + "<code>true</code>. <code>get_var(true)</code> on a file or a network peer is not reported, because the "
+          + "analyzer cannot tell the receiver's type. " + engineScope("Marshalls.base64_to_variant"));
     }
 
     @Override List<Violation> find(Calls calls, SourceFile file) {
@@ -221,7 +240,9 @@ final class SecurityChecks {
           "<li>Does the function check <code>multiplayer.get_remote_sender_id()</code> before it acts?</li>"
           + "<li>Does it validate every argument before changing game state, spending currency or granting items?</li>",
           "Use <code>\"authority\"</code> where only the server should call, and check the sender and arguments in "
-          + "every <code>any_peer</code> function.");
+          + "every <code>any_peer</code> function.",
+          "RPCs in the default <code>authority</code> mode are not reported, nor are RPCs configured at run time with "
+          + "<code>rpc_config</code>.");
     }
 
     @Override List<Violation> find(Calls calls, SourceFile file) {
@@ -277,7 +298,12 @@ final class SecurityChecks {
           + "game, where anyone can extract it from the <code>.pck</code> file.",
           "<li>Is the value a real credential rather than a test value or a public identifier?</li>"
           + "<li>Would anyone who has it gain access to a server, a store account or player data?</li>",
-          "Keep secrets on a server and give clients short-lived tokens; never ship long-lived credentials in the game.");
+          "Keep secrets on a server and give clients short-lived tokens; never ship long-lived credentials in the game.",
+          "Values shorter than six characters or containing spaces, values that look like identifiers, paths or URLs, "
+          + "repeated characters, and placeholders such as <code>changeme</code> or <code>${TOKEN}</code> are left out, "
+          + "as are names ending in a non-secret word such as <code>id</code>, <code>url</code>, <code>path</code>, "
+          + "<code>name</code> or <code>setting</code>. Only a value assigned directly to the name or written as its "
+          + "dictionary key is checked.");
     }
 
     @Override List<Violation> find(Calls calls, SourceFile file) {
@@ -366,7 +392,9 @@ final class SecurityChecks {
     @Override public String htmlDescription() {
       return review("MD5 and SHA-1 collisions can be computed, so they do not protect integrity, signatures or passwords.",
           "<li>Is the hash used for security, such as checking a download, a save file or a password?</li>",
-          "Use <code>HashingContext.HASH_SHA256</code>, and a slow password hash on a server for passwords.");
+          "Use <code>HashingContext.HASH_SHA256</code>, and a slow password hash on a server for passwords.",
+          "<code>md5_text</code>, <code>sha1_text</code>, <code>md5_buffer</code> and <code>sha1_buffer</code> are not "
+          + "reported, because the analyzer cannot tell the receiver's type. " + engineScope("HashingContext.HASH_MD5"));
     }
   }
 
@@ -385,7 +413,8 @@ final class SecurityChecks {
       return review("AES in ECB mode encrypts equal blocks to equal output, so patterns in the data stay visible and "
           + "blocks can be swapped unnoticed.",
           "<li>Is the encrypted data longer than one block, or could an attacker change it?</li>",
-          "Use <code>MODE_CBC_ENCRYPT</code> with a random IV per message, and authenticate the result.");
+          "Use <code>MODE_CBC_ENCRYPT</code> with a random IV per message, and authenticate the result.",
+          engineScope("AESContext.MODE_ECB_ENCRYPT"));
     }
   }
 
@@ -404,7 +433,8 @@ final class SecurityChecks {
       return review("<code>TLSOptions.client_unsafe()</code> makes certificate validation optional, so anyone on the "
           + "network path can impersonate the server and read or change the traffic.",
           "<li>Can this code run in a release build?</li>",
-          "Use <code>TLSOptions.client()</code>, with a trusted certificate chain for self-signed development servers.");
+          "Use <code>TLSOptions.client()</code>, with a trusted certificate chain for self-signed development servers.",
+          engineScope("TLSOptions.client_unsafe"));
     }
   }
 }

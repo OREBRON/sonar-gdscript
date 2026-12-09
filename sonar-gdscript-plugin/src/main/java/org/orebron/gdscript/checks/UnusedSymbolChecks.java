@@ -105,7 +105,10 @@ final class UnusedSymbolChecks {
 
     @Override public String htmlDescription() {
       return "<p>A class variable whose name starts with an underscore is private by convention; when the class never "
-          + "uses it, it is dead code. Remove it.</p>" + godotNote(warning());
+          + "uses it, it is dead code. Remove it.</p>"
+          + Check.exceptions("Class variables whose name does not start with an underscore are not reported, since other "
+              + "scripts may use them.")
+          + godotNote(warning());
     }
 
     @Override String message(Declaration declaration, Symbols symbols) {
@@ -125,7 +128,11 @@ final class UnusedSymbolChecks {
     @Override public String htmlDescription() {
       return "<p>A signal that its class never emits, connects or refers to is either dead code or emitted only from "
           + "other scripts. Remove it, emit it from its own class, or silence the warning where another class emits it."
-          + "</p>" + godotNote(warning());
+          + "</p>"
+          + Check.exceptions("A signal named in a string passed to <code>emit_signal</code>, <code>connect</code>, "
+              + "<code>disconnect</code>, <code>is_connected</code> or <code>has_signal</code>, or in "
+              + "<code>Signal(self, ...)</code>, counts as used.")
+          + godotNote(warning());
     }
 
     @Override String message(Declaration declaration, Symbols symbols) {

@@ -29,7 +29,9 @@ public final class UnreachableCodeCheck extends GodotWarningCheck {
   @Override public String htmlDescription() {
     return "<p>Statements after a <code>return</code>, or after an <code>if</code>/<code>else</code> or a "
         + "<code>match</code> whose every branch returns, never run. Remove them, or fix the control flow that was "
-        + "meant to reach them.</p>" + godotNote(warning());
+        + "meant to reach them.</p>"
+        + Check.exceptions("Property accessor bodies (<code>get</code> and <code>set</code>) are not checked, as in Godot.")
+        + godotNote(warning());
   }
 
   @Override List<Violation> find(SourceFile file) {

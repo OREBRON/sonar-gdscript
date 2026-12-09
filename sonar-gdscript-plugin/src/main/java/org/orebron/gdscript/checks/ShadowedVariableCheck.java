@@ -22,6 +22,8 @@ public final class ShadowedVariableCheck extends GodotWarningCheck {
   @Override public String htmlDescription() {
     return "<p>A local variable, constant, parameter, loop variable or pattern bind with the name of a member of the "
         + "same class hides that member: code that seems to use the member uses the local instead. Rename the local.</p>"
+        + Check.exceptions("Members of base classes and engine names are not checked, because that needs type "
+            + "information the analyzer does not have.")
         + godotNote(warning());
   }
 

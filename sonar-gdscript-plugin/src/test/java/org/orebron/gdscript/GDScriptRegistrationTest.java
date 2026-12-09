@@ -56,6 +56,12 @@ class GDScriptRegistrationTest {
     assertEquals("0min", efforts.get("task-comment"));
     assertEquals("30min", efforts.get("hardcoded-credential"));
     assertEquals("30min", efforts.get("parsing-failure"));
+    for (var rule : repository.rules()) {
+      if (rule.type() == org.sonar.api.rules.RuleType.VULNERABILITY) {
+        assertTrue(rule.htmlDescription().contains("<h2>Exceptions</h2>"), rule.key() + " does not say what it leaves out");
+      }
+    }
+    assertTrue(repository.rule("task-comment").htmlDescription().contains("<h2>Exceptions</h2><p>Tags inside strings"));
     keys.remove("too-many-returns");
     var profiles = new BuiltInQualityProfilesDefinition.Context();
     new GDScriptProfile().define(profiles);

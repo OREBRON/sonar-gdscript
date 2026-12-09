@@ -18,7 +18,9 @@ public final class CollapsibleIfCheck implements Check {
   @Override public String htmlDescription() {
     return "<p>When an <code>if</code> has no <code>elif</code> or <code>else</code> and its only statement is "
         + "another such <code>if</code>, the two conditions can be joined with <code>and</code>, which removes a "
-        + "level of nesting.</p>";
+        + "level of nesting.</p>"
+        + Check.exceptions("An <code>if</code> is not reported when either of the two has an <code>elif</code> or "
+            + "<code>else</code>, or when the outer one holds any other statement.");
   }
 
   @Override public List<Violation> check(SourceFile file, int unused) {

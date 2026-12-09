@@ -31,6 +31,9 @@ public interface Check {
 
   default List<String> tags() { return List.of(); }
 
+  /** The description section that names the similar-looking code a rule does not report. */
+  static String exceptions(String text) { return "<h2>Exceptions</h2><p>" + text + "</p>"; }
+
   /** Code smell unless the rule says otherwise; security rules are vulnerabilities with a SECURITY impact. */
   default RuleType type() { return RuleType.CODE_SMELL; }
 

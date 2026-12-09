@@ -178,7 +178,9 @@ same files, including `# NOSONAR` filtering.
 
 Every parser-backed rule needs a stable ID, rationale, severity, remediation
 effort, location mapping, positive/negative fixtures, suppression semantics and
-false-positive examples.
+false-positive examples. What a rule leaves out also goes into an "Exceptions"
+section of its description, where SonarQube users read it; every security rule
+has one.
 Scene/signal/dynamic-reference rules require project context, not grep heuristics.
 The scope and symbol model already backs the Godot-warning rules; rules that
 need types (Godot's `UNSAFE_*` and other typed warnings, the security plan's L2

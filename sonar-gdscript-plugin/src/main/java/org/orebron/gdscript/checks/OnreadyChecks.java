@@ -19,7 +19,10 @@ final class OnreadyChecks {
     @Override public String htmlDescription() {
       return "<p>A class variable's default value is computed when the object is created, before the node enters the "
           + "scene tree, so <code>$Child</code>, <code>%Unique</code> or <code>get_node()</code> there finds nothing. "
-          + "Add <code>@onready</code> so the value is set just before <code>_ready()</code>.</p>" + godotNote(warning());
+          + "Add <code>@onready</code> so the value is set just before <code>_ready()</code>.</p>"
+          + Check.exceptions("Static variables are not reported, nor is a default value in which the node lookup is "
+              + "only part of a larger expression; a lookup cast with <code>as</code> is still reported.")
+          + godotNote(warning());
     }
 
     @Override List<Violation> find(SourceFile file) {
