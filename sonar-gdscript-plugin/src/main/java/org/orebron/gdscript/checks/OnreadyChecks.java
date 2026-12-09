@@ -13,6 +13,7 @@ final class OnreadyChecks {
     @Override public String key() { return "get-node-without-onready"; }
     @Override public String name() { return "Class variables initialized with get_node() should use @onready"; }
     @Override public String severity() { return "MAJOR"; }
+    @Override public String remediationEffort() { return "2min"; }
     @Override String warning() { return "get_node_default_without_onready"; }
 
     @Override public String htmlDescription() {
@@ -64,6 +65,7 @@ final class OnreadyChecks {
     @Override public String key() { return "onready-with-export"; }
     @Override public String name() { return "Exported variables should not use @onready"; }
     @Override public String severity() { return "MAJOR"; }
+    @Override public String remediationEffort() { return "5min"; }
     @Override String warning() { return "onready_with_export"; }
 
     @Override public String htmlDescription() {

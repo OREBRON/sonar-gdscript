@@ -35,6 +35,7 @@ public final class NamingConventionCheck implements Check {
   @Override public String key() { return "naming-convention"; }
   @Override public String name() { return "Names should follow the GDScript style guide"; }
   @Override public String severity() { return "MINOR"; }
+  @Override public String remediationEffort() { return "5min"; }
   @Override public List<String> tags() { return List.of("convention"); }
 
   @Override public String htmlDescription() {

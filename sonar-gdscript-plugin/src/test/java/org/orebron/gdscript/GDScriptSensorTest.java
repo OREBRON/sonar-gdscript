@@ -361,6 +361,7 @@ class GDScriptSensorTest {
       @Override public String name() { return "crash"; }
       @Override public String htmlDescription() { return ""; }
       @Override public String severity() { return "MINOR"; }
+      @Override public String remediationEffort() { return "1min"; }
       @Override public List<org.orebron.gdscript.checks.Violation> check(org.orebron.gdscript.checks.SourceFile source, int limit) {
         throw new StackOverflowError("scanned text");
       }
@@ -391,6 +392,7 @@ class GDScriptSensorTest {
       @Override public String name() { return key; }
       @Override public String htmlDescription() { return ""; }
       @Override public String severity() { return "MINOR"; }
+      @Override public String remediationEffort() { return "1min"; }
       @Override public List<org.orebron.gdscript.checks.Violation> check(org.orebron.gdscript.checks.SourceFile source, int limit) {
         ran.add(key);
         action.run();

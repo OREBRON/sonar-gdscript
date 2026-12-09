@@ -17,6 +17,7 @@ public final class GDScriptRules implements RulesDefinition {
   private static void define(NewRepository repository, Check check) {
     var rule = repository.createRule(check.key()).setName(check.name()).setHtmlDescription(check.htmlDescription())
         .setSeverity(check.severity()).setType(check.type()).setTags(check.tags().toArray(String[]::new));
+    rule.setDebtRemediationFunction(rule.debtRemediationFunctions().constantPerIssue(check.remediationEffort()));
     if (check.type() == RuleType.VULNERABILITY) rule.addDefaultImpact(SoftwareQuality.SECURITY, impact(check.severity()));
     if (!check.cwe().isEmpty()) rule.addCwe(check.cwe().stream().mapToInt(Integer::intValue).toArray());
     if (!check.owasp2021().isEmpty()) rule.addOwaspTop10(OwaspTop10Version.Y2021, check.owasp2021().toArray(OwaspTop10[]::new));

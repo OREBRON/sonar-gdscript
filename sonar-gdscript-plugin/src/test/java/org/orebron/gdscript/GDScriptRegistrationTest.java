@@ -44,6 +44,18 @@ class GDScriptRegistrationTest {
     }
     assertEquals(java.util.Map.of("function-complexity.max", "10", "function-length.max", "75", "too-many-parameters.max", "7",
         "nesting-depth.max", "3", "too-many-returns.max", "3", "duplicate-string.threshold", "3"), parameters);
+    var efforts = new java.util.HashMap<String, String>();
+    for (var rule : repository.rules()) {
+      var function = rule.debtRemediationFunction();
+      assertNotNull(function, rule.key() + " has no remediation function, so its issues would add no debt");
+      assertEquals(org.sonar.api.server.debt.DebtRemediationFunction.Type.CONSTANT_ISSUE, function.type(), rule.key());
+      efforts.put(rule.key(), function.baseEffort());
+    }
+    assertEquals("1min", efforts.get("line-length"));
+    assertEquals("10min", efforts.get("function-complexity"));
+    assertEquals("0min", efforts.get("task-comment"));
+    assertEquals("30min", efforts.get("hardcoded-credential"));
+    assertEquals("30min", efforts.get("parsing-failure"));
     keys.remove("too-many-returns");
     var profiles = new BuiltInQualityProfilesDefinition.Context();
     new GDScriptProfile().define(profiles);

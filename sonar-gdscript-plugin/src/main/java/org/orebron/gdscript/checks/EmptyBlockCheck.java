@@ -19,6 +19,7 @@ public final class EmptyBlockCheck implements Check {
   @Override public String key() { return "empty-block"; }
   @Override public String name() { return "Functions and blocks should not be empty"; }
   @Override public String severity() { return "MAJOR"; }
+  @Override public String remediationEffort() { return "5min"; }
   @Override public List<String> tags() { return List.of("suspicious"); }
 
   @Override public String htmlDescription() {

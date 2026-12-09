@@ -42,6 +42,7 @@ final class SecurityChecks {
     @Override public String key() { return "process-execution"; }
     @Override public String name() { return "Starting external processes is security-sensitive"; }
     @Override public String severity() { return "MINOR"; }
+    @Override public String remediationEffort() { return "15min"; }
 
     @Override public String htmlDescription() {
       return review("<code>OS.execute</code>, <code>OS.create_process</code> and <code>OS.execute_with_pipe</code> run "
@@ -72,6 +73,7 @@ final class SecurityChecks {
     @Override public String key() { return "shell-command"; }
     @Override public String name() { return "Running shell commands built at run time is security-sensitive"; }
     @Override public String severity() { return "MAJOR"; }
+    @Override public String remediationEffort() { return "30min"; }
     @Override public List<Integer> cwe() { return List.of(78); }
     @Override public List<OwaspTop10> owasp2021() { return List.of(OwaspTop10.A3); }
 
@@ -112,6 +114,7 @@ final class SecurityChecks {
     @Override public String key() { return "shell-open-dynamic"; }
     @Override public String name() { return "Opening URIs and files built at run time is security-sensitive"; }
     @Override public String severity() { return "MINOR"; }
+    @Override public String remediationEffort() { return "15min"; }
 
     @Override public String htmlDescription() {
       return review("<code>OS.shell_open</code> hands its argument to the system, which opens it with whatever "
@@ -132,6 +135,7 @@ final class SecurityChecks {
     @Override public String key() { return "javascript-eval"; }
     @Override public String name() { return "Evaluating JavaScript built at run time is security-sensitive"; }
     @Override public String severity() { return "MAJOR"; }
+    @Override public String remediationEffort() { return "30min"; }
     @Override public List<Integer> cwe() { return List.of(95); }
     @Override public List<OwaspTop10> owasp2021() { return List.of(OwaspTop10.A3); }
 
@@ -154,6 +158,7 @@ final class SecurityChecks {
     @Override public String key() { return "resource-pack-loading"; }
     @Override public String name() { return "Loading resource packs is security-sensitive"; }
     @Override public String severity() { return "MAJOR"; }
+    @Override public String remediationEffort() { return "30min"; }
     @Override public List<Integer> cwe() { return List.of(829); }
     @Override public List<OwaspTop10> owasp2021() { return List.of(OwaspTop10.A8); }
 
@@ -177,6 +182,7 @@ final class SecurityChecks {
     @Override public String key() { return "object-decoding"; }
     @Override public String name() { return "Decoding objects from data is security-sensitive"; }
     @Override public String severity() { return "MAJOR"; }
+    @Override public String remediationEffort() { return "30min"; }
     @Override public List<Integer> cwe() { return List.of(502); }
     @Override public List<OwaspTop10> owasp2021() { return List.of(OwaspTop10.A8); }
 
@@ -205,6 +211,7 @@ final class SecurityChecks {
     @Override public String key() { return "rpc-any-peer"; }
     @Override public String name() { return "Remote procedures callable by any peer are security-sensitive"; }
     @Override public String severity() { return "MAJOR"; }
+    @Override public String remediationEffort() { return "15min"; }
     @Override public List<Integer> cwe() { return List.of(862); }
     @Override public List<OwaspTop10> owasp2021() { return List.of(OwaspTop10.A1); }
 
@@ -261,6 +268,7 @@ final class SecurityChecks {
     @Override public String key() { return "hardcoded-credential"; }
     @Override public String name() { return "Credentials should not be hard-coded"; }
     @Override public String severity() { return "MAJOR"; }
+    @Override public String remediationEffort() { return "30min"; }
     @Override public List<Integer> cwe() { return List.of(798); }
     @Override public List<OwaspTop10> owasp2021() { return List.of(OwaspTop10.A7); }
 
@@ -348,6 +356,7 @@ final class SecurityChecks {
     @Override public String key() { return "weak-hash"; }
     @Override public String name() { return "Using weak hashing algorithms is security-sensitive"; }
     @Override public String severity() { return "MAJOR"; }
+    @Override public String remediationEffort() { return "30min"; }
     @Override public List<Integer> cwe() { return List.of(328); }
     @Override public List<OwaspTop10> owasp2021() { return List.of(OwaspTop10.A2); }
     @Override String receiver() { return "HashingContext"; }
@@ -365,6 +374,7 @@ final class SecurityChecks {
     @Override public String key() { return "aes-ecb-reference"; }
     @Override public String name() { return "Using AES in ECB mode is security-sensitive"; }
     @Override public String severity() { return "MAJOR"; }
+    @Override public String remediationEffort() { return "30min"; }
     @Override public List<Integer> cwe() { return List.of(327); }
     @Override public List<OwaspTop10> owasp2021() { return List.of(OwaspTop10.A2); }
     @Override String receiver() { return "AESContext"; }
@@ -383,6 +393,7 @@ final class SecurityChecks {
     @Override public String key() { return "tls-unsafe-options"; }
     @Override public String name() { return "Disabling TLS certificate validation is security-sensitive"; }
     @Override public String severity() { return "MAJOR"; }
+    @Override public String remediationEffort() { return "30min"; }
     @Override public List<Integer> cwe() { return List.of(295); }
     @Override public List<OwaspTop10> owasp2021() { return List.of(OwaspTop10.A7); }
     @Override String receiver() { return "TLSOptions"; }

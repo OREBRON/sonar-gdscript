@@ -13,6 +13,7 @@ public final class LineLengthCheck implements Check {
   @Override public String key() { return "line-length"; }
   @Override public String name() { return "Lines should not be too long"; }
   @Override public String severity() { return "MINOR"; }
+  @Override public String remediationEffort() { return "1min"; }
   @Override public List<String> tags() { return List.of("convention"); }
 
   @Override public String htmlDescription() {

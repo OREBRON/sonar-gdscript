@@ -12,6 +12,7 @@ public final class CollapsibleIfCheck implements Check {
   @Override public String key() { return "collapsible-if"; }
   @Override public String name() { return "Mergeable if statements should be combined"; }
   @Override public String severity() { return "MAJOR"; }
+  @Override public String remediationEffort() { return "5min"; }
   @Override public List<String> tags() { return List.of("clumsy"); }
 
   @Override public String htmlDescription() {

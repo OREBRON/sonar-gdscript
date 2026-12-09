@@ -21,6 +21,7 @@ public final class NestingDepthCheck implements Check {
   @Override public String key() { return "nesting-depth"; }
   @Override public String name() { return "Control flow statements should not be nested too deeply"; }
   @Override public String severity() { return "MAJOR"; }
+  @Override public String remediationEffort() { return "10min"; }
   @Override public List<String> tags() { return List.of("brain-overload"); }
   @Override public Optional<Limit> limit() { return Optional.of(new Limit("max", 3, "Maximum nesting of if, for, while and match")); }
 

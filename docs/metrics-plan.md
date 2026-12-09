@@ -18,9 +18,11 @@ gates, with every published number backed by a written definition and tests.
 
 Non-goals for this plan: coverage import, executable-lines data, highlighting,
 symbol tables, semantic/type analysis, project context (scenes, autoloads),
-and complexity-threshold rules (those belong to roadmap Phase 3).
+and complexity-threshold rules (those belong to roadmap Phase 3). Highlighting
+and the complexity-threshold rules were later added outside this plan; see the
+[rules](rules.md) and [verification](verification.md).
 
-## Current state
+## State before M1 (2026-11-01)
 
 - `GDScriptSensor.execute` returns immediately when `gdscript:line-length` is
   inactive. Metrics must be published regardless of rule activation, so this

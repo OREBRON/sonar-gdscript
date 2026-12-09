@@ -18,6 +18,7 @@ public final class IdenticalBranchesCheck implements Check {
   @Override public String key() { return "identical-branches"; }
   @Override public String name() { return "Branches should not have the same implementation"; }
   @Override public String severity() { return "MAJOR"; }
+  @Override public String remediationEffort() { return "10min"; }
   @Override public List<String> tags() { return List.of("design", "suspicious"); }
 
   @Override public String htmlDescription() {

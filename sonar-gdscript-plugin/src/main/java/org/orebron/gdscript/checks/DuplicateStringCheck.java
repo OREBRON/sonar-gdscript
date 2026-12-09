@@ -19,6 +19,7 @@ public final class DuplicateStringCheck implements Check {
   @Override public String key() { return "duplicate-string"; }
   @Override public String name() { return "String literals should not be duplicated"; }
   @Override public String severity() { return "CRITICAL"; }
+  @Override public String remediationEffort() { return "5min"; }
   @Override public List<String> tags() { return List.of("design"); }
   @Override public Optional<Limit> limit() { return Optional.of(new Limit("threshold", 3, "Number of times a literal must be duplicated to trigger an issue")); }
 

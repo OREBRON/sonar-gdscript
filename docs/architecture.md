@@ -12,9 +12,13 @@ Source analysis runs next to the scanner, not as a server-side raw-project job.
 The analysis engine is separate from the Sonar adapter, enforced by Maven modules:
 `gdscript-lexer` and `gdscript-parser` have no Sonar dependency, and
 `sonar-gdscript-plugin` bundles them. The sensor reads each file once, tokenizes
-and parses it, stages metrics and line-length findings, and publishes them
-together. The parser keeps only the constructs metrics need (`SyntaxKind`); it
-does not validate Godot types or start Godot.
+and parses it, runs the active checks, and stages metrics, highlighting,
+duplication tokens, NOSONAR lines and issues, which it publishes together. The
+parser builds the tree that metrics and rules need (`SyntaxKind`), match
+statements included; in the plugin, a scope and symbol pass (`Scopes`,
+`Symbols`) resolves names for the Godot-warning rules and for the security
+rules' check that an engine name is not hidden. Neither validates Godot types
+or starts Godot.
 [ADR 0002](adr/0002-hand-written-parser.md) records the hand-written lexer and
 parser decision and its evidence.
 

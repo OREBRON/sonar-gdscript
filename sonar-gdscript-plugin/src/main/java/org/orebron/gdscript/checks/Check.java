@@ -22,6 +22,13 @@ public interface Check {
   /** Legacy severity: INFO, MINOR, MAJOR, CRITICAL or BLOCKER. */
   String severity();
 
+  /**
+   * The estimated time to fix one issue, in Sonar's duration format such as {@code 5min}. SonarQube adds it up into
+   * the technical debt of code smells and the security remediation effort of vulnerabilities; without it every issue
+   * costs nothing and the maintainability rating stays A.
+   */
+  String remediationEffort();
+
   default List<String> tags() { return List.of(); }
 
   /** Code smell unless the rule says otherwise; security rules are vulnerabilities with a SECURITY impact. */

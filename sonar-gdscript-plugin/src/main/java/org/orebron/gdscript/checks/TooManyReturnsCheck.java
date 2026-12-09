@@ -12,6 +12,7 @@ public final class TooManyReturnsCheck implements Check {
   @Override public String key() { return "too-many-returns"; }
   @Override public String name() { return "Functions should not contain too many return statements"; }
   @Override public String severity() { return "MAJOR"; }
+  @Override public String remediationEffort() { return "20min"; }
   @Override public List<String> tags() { return List.of("brain-overload"); }
   /** Early returns are idiomatic in GDScript, so the rule is opt-in, as SonarSource ships it for other languages. */
   @Override public boolean activeByDefault() { return false; }

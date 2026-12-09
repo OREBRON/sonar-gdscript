@@ -7,6 +7,7 @@ public final class EmptyFileCheck extends GodotWarningCheck {
   @Override public String key() { return "empty-file"; }
   @Override public String name() { return "Script files should not be empty"; }
   @Override public String severity() { return "MINOR"; }
+  @Override public String remediationEffort() { return "5min"; }
   @Override String warning() { return "empty_file"; }
 
   @Override public String htmlDescription() {

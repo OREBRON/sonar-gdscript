@@ -27,6 +27,7 @@ public final class CommentedCodeCheck implements Check {
   @Override public String key() { return "commented-code"; }
   @Override public String name() { return "Sections of code should not be commented out"; }
   @Override public String severity() { return "MAJOR"; }
+  @Override public String remediationEffort() { return "5min"; }
   @Override public List<String> tags() { return List.of("unused"); }
 
   @Override public String htmlDescription() {

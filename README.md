@@ -43,15 +43,25 @@ Godot source (.gd)
   quality gates and pull-request decoration see it.
 - A Sonar-free GDScript lexer module and lexer-based size metrics (`ncloc`,
   `ncloc_data`, `comment_lines`) with an incomplete-file metric and strict mode
-  ([metrics plan](docs/metrics-plan.md) M1). They are unit-tested only, not yet
-  verified on a SonarQube server.
+  ([metrics plan](docs/metrics-plan.md) M1).
 - A Sonar-free parser module that must consume every token, and parser-based
-  `classes`, `functions` and cyclomatic `complexity` (metrics plan M3), with the
-  same unit-test-only status.
+  `classes`, `functions` and cyclomatic `complexity` (metrics plan M3).
 - Syntax highlighting, duplication tokens (metrics plan M2) and `# NOSONAR`
-  suppression, all from the lexer's tokens; unit-tested only.
+  suppression, all from the lexer's tokens.
+- A remediation effort on every rule, so issues add up to technical debt and
+  security remediation effort ([rules](docs/rules.md#remediation-effort)).
 - Unit and sensor-fixture tests, Maven packaging, and documentation checks.
 - Research, architecture decisions and an acceptance-driven roadmap.
+
+Manual scans on one Community Build 26.7 server
+([verification](docs/verification.md)) gave the same measures and the same
+issues per rule as a local recomputation, showed highlighting and duplication,
+and confirmed NOSONAR filtering. The last of them used commit `93bfcd7`: later
+changes, among them `parsing-failure` and the remediation effort, are
+unit-tested only. Still not checked on a server: `ncloc_data` line by line, a
+quality-gate condition on `gdscript_incomplete_files`, and strict mode. The
+metrics plan's gates also stay open until the tokei and gdradon comparisons and
+a repeatable isolated harness have run.
 
 The rules and metrics use lines, tokens, the parser tree and name scopes, but no
 types: Godot warnings that need types are not implemented. A passing

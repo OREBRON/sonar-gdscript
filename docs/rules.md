@@ -144,6 +144,29 @@ parser-failure rules for other languages (`python:ParsingError`, S2260). The
 rule is in the default profile; strict mode (`sonar.gdscript.failOnIncompleteAnalysis`)
 is unchanged and still off by default.
 
+## Remediation effort
+
+Every rule has a constant remediation effort per issue. SonarQube adds the
+efforts up into technical debt (code smells) and security remediation effort
+(vulnerabilities), from which it derives the debt ratio and the ratings; a rule
+without one would add nothing, and the maintainability rating could not leave
+A. The values estimate one fix. They do not grow with the overshoot: a function
+far above the complexity limit costs as much as one just above it.
+`task-comment` costs nothing, because the tag marks planned work rather than a
+defect. `GDScriptRegistrationTest` checks that every rule has an effort; the
+resulting debt has not been read on a server yet.
+
+| Effort | Rules |
+|---|---|
+| 0min | `task-comment` |
+| 1min | `line-length` |
+| 2min | `get-node-without-onready` |
+| 5min | `naming-convention`, `empty-block`, `commented-code`, `duplicate-string`, `collapsible-if`, `boolean-literal-comparison`, `unused-variable`, `unused-local-constant`, `unused-parameter`, `unused-private-class-variable`, `unused-signal`, `shadowed-variable`, `unreachable-code`, `unreachable-pattern`, `standalone-expression`, `empty-file`, `onready-with-export` |
+| 10min | `function-complexity`, `nesting-depth`, `identical-branches` |
+| 15min | `process-execution`, `shell-open-dynamic`, `rpc-any-peer` |
+| 20min | `function-length`, `too-many-parameters`, `too-many-returns` |
+| 30min | `shell-command`, `javascript-eval`, `resource-pack-loading`, `object-decoding`, `hardcoded-credential`, `weak-hash`, `aes-ecb-reference`, `tls-unsafe-options`, `parsing-failure` |
+
 ## Rule fixtures
 
 [its/rules](../its/README.md) has one annotated GDScript file per rule.
@@ -153,8 +176,10 @@ same files, including `# NOSONAR` filtering.
 
 ## Future rules
 
-Every parser-backed rule needs a stable ID, rationale, severity, location mapping,
-positive/negative fixtures, suppression semantics and false-positive examples.
+Every parser-backed rule needs a stable ID, rationale, severity, remediation
+effort, location mapping, positive/negative fixtures, suppression semantics and
+false-positive examples.
 Scene/signal/dynamic-reference rules require project context, not grep heuristics.
-Rules that need scopes or types (unused variables and parameters, the security
-plan's L2 rules) wait for the semantic model.
+The scope and symbol model already backs the Godot-warning rules; rules that
+need types (Godot's `UNSAFE_*` and other typed warnings, the security plan's L2
+rules) wait for a type model.

@@ -9,6 +9,7 @@ public final class BooleanLiteralCheck implements Check {
   @Override public String key() { return "boolean-literal-comparison"; }
   @Override public String name() { return "Boolean literals should not be compared with ==/!="; }
   @Override public String severity() { return "MINOR"; }
+  @Override public String remediationEffort() { return "5min"; }
   @Override public List<String> tags() { return List.of("clumsy"); }
 
   @Override public String htmlDescription() {

@@ -23,6 +23,7 @@ public final class UnreachableCodeCheck extends GodotWarningCheck {
   @Override public String key() { return "unreachable-code"; }
   @Override public String name() { return "All code should be reachable"; }
   @Override public String severity() { return "MAJOR"; }
+  @Override public String remediationEffort() { return "5min"; }
   @Override String warning() { return "unreachable_code"; }
 
   @Override public String htmlDescription() {

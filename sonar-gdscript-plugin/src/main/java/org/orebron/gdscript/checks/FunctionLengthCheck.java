@@ -9,6 +9,7 @@ public final class FunctionLengthCheck implements Check {
   @Override public String key() { return "function-length"; }
   @Override public String name() { return "Functions should not have too many lines of code"; }
   @Override public String severity() { return "MAJOR"; }
+  @Override public String remediationEffort() { return "20min"; }
   @Override public List<String> tags() { return List.of("brain-overload"); }
   @Override public Optional<Limit> limit() { return Optional.of(new Limit("max", 75, "Maximum lines of code in a function")); }
 

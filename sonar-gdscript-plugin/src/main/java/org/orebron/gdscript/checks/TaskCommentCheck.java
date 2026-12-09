@@ -13,6 +13,7 @@ public final class TaskCommentCheck implements Check {
   @Override public String key() { return "task-comment"; }
   @Override public String name() { return "Track uses of TODO and FIXME tags"; }
   @Override public String severity() { return "INFO"; }
+  @Override public String remediationEffort() { return "0min"; }
 
   @Override public String htmlDescription() {
     return "<p>Comments with an uppercase <code>TODO</code> or <code>FIXME</code> tag mark unfinished work. "

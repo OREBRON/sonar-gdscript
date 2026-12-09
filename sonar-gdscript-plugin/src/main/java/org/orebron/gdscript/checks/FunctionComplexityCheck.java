@@ -9,6 +9,7 @@ public final class FunctionComplexityCheck implements Check {
   @Override public String key() { return "function-complexity"; }
   @Override public String name() { return "Functions should not be too complex"; }
   @Override public String severity() { return "MAJOR"; }
+  @Override public String remediationEffort() { return "10min"; }
   @Override public List<String> tags() { return List.of("brain-overload"); }
   @Override public Optional<Limit> limit() { return Optional.of(new Limit("max", 10, "Maximum cyclomatic complexity of a function")); }
 

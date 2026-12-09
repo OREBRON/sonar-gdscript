@@ -10,6 +10,7 @@ public final class ParameterCountCheck implements Check {
   @Override public String key() { return "too-many-parameters"; }
   @Override public String name() { return "Functions should not have too many parameters"; }
   @Override public String severity() { return "MAJOR"; }
+  @Override public String remediationEffort() { return "20min"; }
   @Override public List<String> tags() { return List.of("brain-overload"); }
   @Override public Optional<Limit> limit() { return Optional.of(new Limit("max", 7, "Maximum number of parameters of a function")); }
 

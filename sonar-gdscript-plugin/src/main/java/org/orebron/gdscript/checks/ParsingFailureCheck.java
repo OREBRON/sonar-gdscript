@@ -11,6 +11,7 @@ public final class ParsingFailureCheck implements Check {
   @Override public String key() { return "parsing-failure"; }
   @Override public String name() { return "GDScript parser failure"; }
   @Override public String severity() { return "MAJOR"; }
+  @Override public String remediationEffort() { return "30min"; }
 
   @Override public String htmlDescription() {
     return "<p>The analyzer could not read, tokenize or parse this file, for example because of a syntax error, syntax "

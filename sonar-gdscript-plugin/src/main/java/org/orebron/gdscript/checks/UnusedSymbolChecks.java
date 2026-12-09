@@ -37,6 +37,7 @@ final class UnusedSymbolChecks {
     @Override public String key() { return "unused-variable"; }
     @Override public String name() { return "Unused local variables should be removed"; }
     @Override public String severity() { return "MINOR"; }
+    @Override public String remediationEffort() { return "5min"; }
     @Override String warning() { return "unused_variable"; }
     @Override Set<Kind> kinds() { return EnumSet.of(Kind.LOCAL_VARIABLE, Kind.BIND); }
 
@@ -55,6 +56,7 @@ final class UnusedSymbolChecks {
     @Override public String key() { return "unused-local-constant"; }
     @Override public String name() { return "Unused local constants should be removed"; }
     @Override public String severity() { return "MINOR"; }
+    @Override public String remediationEffort() { return "5min"; }
     @Override String warning() { return "unused_local_constant"; }
     @Override Set<Kind> kinds() { return EnumSet.of(Kind.LOCAL_CONSTANT); }
 
@@ -72,6 +74,7 @@ final class UnusedSymbolChecks {
     @Override public String key() { return "unused-parameter"; }
     @Override public String name() { return "Unused function parameters should be removed"; }
     @Override public String severity() { return "MAJOR"; }
+    @Override public String remediationEffort() { return "5min"; }
     @Override String warning() { return "unused_parameter"; }
     @Override Set<Kind> kinds() { return EnumSet.of(Kind.PARAMETER); }
     /** Godot does not report a setter's unused value parameter. */
@@ -95,6 +98,7 @@ final class UnusedSymbolChecks {
     @Override public String key() { return "unused-private-class-variable"; }
     @Override public String name() { return "Unused private class variables should be removed"; }
     @Override public String severity() { return "MAJOR"; }
+    @Override public String remediationEffort() { return "5min"; }
     @Override String warning() { return "unused_private_class_variable"; }
     @Override Set<Kind> kinds() { return EnumSet.of(Kind.MEMBER_VARIABLE); }
     @Override boolean reports(Declaration declaration) { return declaration.text().startsWith("_"); }
@@ -113,6 +117,7 @@ final class UnusedSymbolChecks {
     @Override public String key() { return "unused-signal"; }
     @Override public String name() { return "Unused signals should be removed"; }
     @Override public String severity() { return "MINOR"; }
+    @Override public String remediationEffort() { return "5min"; }
     @Override String warning() { return "unused_signal"; }
     @Override Set<Kind> kinds() { return EnumSet.of(Kind.SIGNAL); }
     @Override boolean reports(Declaration declaration) { return true; }

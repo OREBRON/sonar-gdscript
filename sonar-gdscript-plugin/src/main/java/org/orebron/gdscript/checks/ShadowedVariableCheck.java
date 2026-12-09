@@ -16,6 +16,7 @@ public final class ShadowedVariableCheck extends GodotWarningCheck {
   @Override public String key() { return "shadowed-variable"; }
   @Override public String name() { return "Local names should not shadow class members"; }
   @Override public String severity() { return "MAJOR"; }
+  @Override public String remediationEffort() { return "5min"; }
   @Override String warning() { return "shadowed_variable"; }
 
   @Override public String htmlDescription() {

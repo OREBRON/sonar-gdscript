@@ -27,6 +27,7 @@ public final class StandaloneExpressionCheck extends GodotWarningCheck {
   @Override public String key() { return "standalone-expression"; }
   @Override public String name() { return "Expressions should not be used as statements without effect"; }
   @Override public String severity() { return "MAJOR"; }
+  @Override public String remediationEffort() { return "5min"; }
   @Override String warning() { return "standalone_expression"; }
   @Override String warningOf(Violation violation) { return violation.message().startsWith(TERNARY) ? "standalone_ternary" : warning(); }
 

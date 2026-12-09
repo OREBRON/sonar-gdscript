@@ -312,3 +312,19 @@ with the `# Noncompliant` markers: all 37 rules report exactly the marked lines
 is left on the `# NOSONAR` lines of `nosonar.gd`, each of which has a finding in
 a local analysis. This is the first server evidence for the rules that found
 nothing in the private project and for NOSONAR filtering.
+
+## Remediation effort (local, 2026-12-09)
+Until now no rule declared a remediation function, so SonarQube had no effort
+to add up: technical debt and security remediation effort would stay at 0 and
+the maintainability rating at A whatever the issues. The scans above did not
+read `sqale_index`, so this was not observed on the server. Every rule now has
+a constant effort per issue ([rules](rules.md), "Remediation effort").
+
+- `mvn -B -ntp verify` in the pinned build container
+  (`maven:3.9.9-eclipse-temurin-21`): **BUILD SUCCESS; 225 tests, 0 failures**
+  (lexer 50, parser 48, plugin 127).
+- `GDScriptRegistrationTest` checks that every rule has a constant-per-issue
+  function and the efforts of five rules, `task-comment`'s `0min` among them.
+
+Not verified: the debt, the security remediation effort and the ratings on a
+server after a scan.
