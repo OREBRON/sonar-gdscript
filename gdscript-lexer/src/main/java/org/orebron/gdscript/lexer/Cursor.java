@@ -15,6 +15,7 @@ final class Cursor {
 
   Cursor(String source) {
     this.source = source;
+    // The literal is an invisible U+FEFF: a byte order mark is skipped and does not count as a column.
     if (source.startsWith("﻿")) position = lineStart = 1;
   }
 
@@ -26,6 +27,8 @@ final class Cursor {
     return index < source.length() ? source.charAt(index) : NONE;
   }
 
+  // Identifiers may use UAX #31 characters (Godot 4.7 reference, "Identifiers"), some outside the BMP, so they are
+  // read by code point rather than by char.
   int codePoint() { return codePoint(0); }
 
   int codePoint(int ahead) {
@@ -37,6 +40,8 @@ final class Cursor {
   boolean startsWith(String text) { return source.startsWith(text, position); }
   boolean startsWithIgnoreCase(String text) { return source.regionMatches(true, position, text, 0, text.length()); }
 
+  // A lone '\r' breaks the line too, matching Sonar's own line split (metrics plan, "Source positions"), even though
+  // Godot rejects it in code (verification, lone carriage returns).
   boolean isLineBreak(int ahead) {
     char c = peek(ahead);
     return c == '\n' || c == '\r';
@@ -44,6 +49,7 @@ final class Cursor {
 
   int lineBreakLength() { return peek() == '\r' && peek(1) == '\n' ? 2 : 1; }
 
+  // Stops at a lone '\r' as well; a comment goes on past it, as in Godot, in GDScriptLexer.comment() (issue #13).
   int restOfLineLength() {
     int end = position;
     while (end < source.length() && source.charAt(end) != '\n' && source.charAt(end) != '\r') end++;
@@ -62,6 +68,7 @@ final class Cursor {
 
   int position() { return position; }
   int line() { return line; }
+  // UTF-16 offsets, which Sonar's newRange expects; the line-length rule counts code points itself (metrics plan).
   int column() { return columnOf(position); }
   int columnOf(int offset) { return offset - lineStart; }
   String text(int start, int end) {

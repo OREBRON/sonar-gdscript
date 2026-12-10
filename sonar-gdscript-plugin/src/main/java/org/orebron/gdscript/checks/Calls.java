@@ -17,6 +17,7 @@ final class Calls {
   /** A matched call; {@code arguments} holds each argument's significant tokens, empty without parentheses. */
   record Call(Token receiver, Token member, List<List<Token>> arguments) {
     Violation violation(Check check, String message) {
+      // A Violation covers part of one line, so a call split across lines is reported on its member only.
       return receiver.line() == member.line()
           ? new Violation(check.ruleKey(), receiver.line(), receiver.column(), member.endColumn(), message)
           : Violation.at(check, member, message);
@@ -30,6 +31,7 @@ final class Calls {
 
   Calls(Symbols symbols) {
     this.symbols = symbols;
+    // Without NEWLINEs, which the lexer emits at any bracket depth (ADR 0002), a call split over lines still matches.
     this.tokens = TokenRanges.significant(symbols.scopes.tokens);
   }
 
@@ -38,6 +40,7 @@ final class Calls {
     var calls = new ArrayList<Call>();
     for (int i = 0; i + 2 < tokens.size(); i++) {
       if (!TokenRanges.is(tokens.get(i), receiver) || !TokenRanges.is(tokens.get(i + 1), ".")) continue;
+      // 'other.OS' is a member of an unresolved object, which the security plan leaves without an issue.
       if ((i > 0 && TokenRanges.is(tokens.get(i - 1), ".")) || hidden(tokens.get(i))) continue;
       Token member = tokens.get(i + 2);
       if (members.contains(member.text())) calls.add(new Call(tokens.get(i), member, arguments(i + 3)));
@@ -62,6 +65,8 @@ final class Calls {
     Token token = argument.get(0);
     if (token.kind() == TokenKind.STRING) return true;
     if (token.kind() != TokenKind.IDENTIFIER) return false;
+    // A constant of the file holds a fixed value: OS.shell_open(URL) with 'const URL = ...' is not dynamic
+    // (SecurityChecksTest.dynamicArgumentsOnly).
     Declaration declaration = symbols.declarationOf(token);
     return declaration != null && (declaration.kind == Kind.MEMBER_CONSTANT || declaration.kind == Kind.LOCAL_CONSTANT);
   }
@@ -70,12 +75,15 @@ final class Calls {
   static String stringValue(List<Token> argument) {
     if (argument.size() != 1 || argument.get(0).kind() != TokenKind.STRING) return null;
     String text = argument.get(0).text();
+    // &"..." and ^"..." lex as strings (ADR 0002) but are a StringName and a NodePath, not plain strings.
     if (text.startsWith("&") || text.startsWith("^")) return null;
+    // Raw strings r"..." and r"""...""" keep their text as written (Godot 4.7 reference, "Raw string literals").
     if (text.startsWith("r")) text = text.substring(1);
     int quote = text.startsWith("\"\"\"") || text.startsWith("'''") ? 3 : 1;
     return text.length() >= 2 * quote ? text.substring(quote, text.length() - quote) : null;
   }
 
+  /** Resolved at the call, so a 'var OS' in one function does not hide 'OS.execute' in another (commit cbdb8ec). */
   private boolean hidden(Token name) { return symbols.declarationOf(name) != null; }
 
   /** The arguments of the call whose '(' is at {@code open}; empty when there is none. */

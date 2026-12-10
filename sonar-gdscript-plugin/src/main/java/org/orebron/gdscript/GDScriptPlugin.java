@@ -3,6 +3,11 @@ import org.orebron.gdscript.checks.LineLengthCheck;
 import org.sonar.api.Plugin;
 import org.sonar.api.PropertyType;
 import org.sonar.api.config.PropertyDefinition;
+/**
+ * The plugin's entry point, named as {@code pluginClass} in the POM: registers the GDScript language, rules,
+ * built-in profile, sensor, metrics and the Compute Engine step that sums incomplete files, plus the project
+ * settings they read.
+ */
 public final class GDScriptPlugin implements Plugin {
   @Override public void define(Context context) {
     context.addExtensions(GDScriptLanguage.class, GDScriptRules.class, GDScriptProfile.class, GDScriptSensor.class,
