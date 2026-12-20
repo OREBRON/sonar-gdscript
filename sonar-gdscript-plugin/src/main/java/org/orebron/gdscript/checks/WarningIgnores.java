@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.orebron.gdscript.lexer.Token;
 import org.orebron.gdscript.lexer.TokenKind;
@@ -121,7 +122,9 @@ final class WarningIgnores {
     int end = afterArguments(tokens, index);
     for (int i = index + 1; i < end; i++) {
       Token token = tokens.get(i);
-      if (token.kind() == TokenKind.STRING && token.text().length() >= 2) names.add(token.text().substring(1, token.text().length() - 1).toLowerCase());
+      if (token.kind() == TokenKind.STRING && token.text().length() >= 2) {
+        names.add(token.text().substring(1, token.text().length() - 1).toLowerCase(Locale.ROOT));
+      }
     }
     return names;
   }

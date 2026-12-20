@@ -10,3 +10,5 @@ func f(used):
 	print(used_local)
 	@warning_ignore("unused_variable")
 	var silenced = 4
+	@warning_ignore("UNUSED_VARIABLE")
+	var also_silenced = 5

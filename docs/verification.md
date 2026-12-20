@@ -328,3 +328,16 @@ a constant effort per issue ([rules](rules.md), "Remediation effort").
 
 Not verified: the debt, the security remediation effort and the ratings on a
 server after a scan.
+
+## Incomplete files and Godot warnings (local, 2026-12-20 UTC)
+
+With JDK 21.0.8 and Maven 3.9.11, `mvn verify` passed all 265 tests both with
+the default JVM locale and with `-DargLine="-Duser.language=tr -Duser.country=TR"`.
+The tests cover upper-case warning names, sharing suppression ranges across
+rules, and reporting all 25 parse failures while listing the first 20 files.
+
+In a separate sensor-fixture run with Serial GC, each of 25 files contained
+a large array followed by a syntax error. A live heap histogram taken while
+publishing file 25 counted 250,325 lexer tokens before the change and 10,013
+after it, the same count as for file 1. The sensor published all 25 analysis
+errors in both runs. These checks ran locally without a SonarQube server.

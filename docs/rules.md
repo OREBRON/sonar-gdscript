@@ -77,6 +77,9 @@ also used by name in `emit_signal`, `connect`, `disconnect`, `is_connected`,
 lines that `@warning_ignore("name")` covers (its line through the end of the
 next declaration's or statement's header) or that lie between
 `@warning_ignore_start("name")` and `@warning_ignore_restore("name")`.
+All three annotations match warning names case-insensitively, independent of
+the scanner's locale. For example, `UNUSED_VARIABLE` and `unused_variable`
+suppress the same warning. The rules share one set of suppression ranges per file.
 
 | Rule | Godot warning | Severity | Finding |
 |---|---|---|---|

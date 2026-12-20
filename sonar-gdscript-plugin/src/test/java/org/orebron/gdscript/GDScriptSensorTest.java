@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.orebron.gdscript.lexer.GDScriptLexer;
@@ -317,6 +318,30 @@ class GDScriptSensorTest {
     assertEquals(1, measure(context, "bad.gd", INCOMPLETE));
   }
 
+  @Test void strictModeCountsEveryFailureButListsOnlyTwentyFiles() {
+    var context = activeRules("parsing-failure");
+    context.settings().setProperty(GDScriptSensor.FAIL_ON_INCOMPLETE, "true");
+    for (int i = 0; i < 25; i++) add(context, "broken" + i + ".gd", "var x = )\n", "gdscript", InputFile.Type.MAIN);
+    var failure = assertThrows(IllegalStateException.class, () -> execute(context));
+    assertEquals(25, context.allIssues().size());
+    assertEquals(25, context.allAnalysisErrors().size());
+    assertTrue(failure.getMessage().startsWith("25 GDScript files"), failure.getMessage());
+    assertEquals(20, Pattern.compile("broken\\d+\\.gd").matcher(failure.getMessage()).results().count());
+  }
+
+  @Test void logsTheFirstTwentyFailuresAndTheRemainingCount() {
+    var incomplete = new GDScriptSensor.IncompleteFiles();
+    for (int i = 1; i <= 25; i++) {
+      var file = TestInputFileBuilder.create("project", "broken" + i + ".gd").setContents("var x = )\n").build();
+      incomplete.add(file, new FileAnalysis.Failure("Parse error", 1, 8));
+    }
+    var warnings = new ArrayList<String>();
+    incomplete.report(false, recordingLogger(warnings));
+    assertEquals(21, warnings.size());
+    for (int i = 0; i < 20; i++) assertTrue(warnings.get(i).contains("broken" + (i + 1) + ".gd"));
+    assertEquals("5 more GDScript files were analyzed incompletely", warnings.get(20));
+  }
+
   /** A hostile file name must not forge scanner log lines (CWE-117), neither in the warning nor in the strict-mode failure. */
   @Test void escapesControlCharactersInReportedFileNames() {
     var file = TestInputFileBuilder.create("project", "bad\n\u001B[31mFORGED.gd").setLanguage("gdscript").setType(InputFile.Type.MAIN)
@@ -325,21 +350,26 @@ class GDScriptSensorTest {
     context.fileSystem().add(file);
     context.settings().setProperty(GDScriptSensor.FAIL_ON_INCOMPLETE, "true");
     var failure = assertThrows(IllegalStateException.class, () -> execute(context));
-    // slf4j-nop discards logs, so a proxy Logger records the formatted warnings.
     var warnings = new ArrayList<String>();
-    var log = (org.slf4j.Logger) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{org.slf4j.Logger.class},
+    var incomplete = new GDScriptSensor.IncompleteFiles();
+    incomplete.add(file, FileAnalysis.of(file, List.of(), () -> false).failure());
+    incomplete.report(false, recordingLogger(warnings));
+    assertEquals(1, warnings.size());
+    for (String text : List.of(warnings.get(0), failure.getMessage())) {
+      assertTrue(text.contains("bad\\nU+001B[31mFORGED.gd"), text);
+      assertTrue(text.chars().noneMatch(c -> c < 0x20 || c == 0x7F), text);
+    }
+  }
+
+  /** slf4j-nop discards logs, so a proxy Logger records the formatted warnings. */
+  private static org.slf4j.Logger recordingLogger(List<String> warnings) {
+    return (org.slf4j.Logger) java.lang.reflect.Proxy.newProxyInstance(GDScriptSensorTest.class.getClassLoader(), new Class<?>[]{org.slf4j.Logger.class},
         (proxy, method, args) -> {
           if (method.getName().equals("warn")) {
             warnings.add(org.slf4j.helpers.MessageFormatter.arrayFormat((String) args[0], java.util.Arrays.copyOfRange(args, 1, args.length)).getMessage());
           }
           return null;
         });
-    GDScriptSensor.report(List.of(FileAnalysis.of(file, List.of(), () -> false)), false, log);
-    assertEquals(1, warnings.size());
-    for (String text : List.of(warnings.get(0), failure.getMessage())) {
-      assertTrue(text.contains("bad\\nU+001B[31mFORGED.gd"), text);
-      assertTrue(text.chars().noneMatch(c -> c < 0x20 || c == 0x7F), text);
-    }
   }
 
   /** commented-code parses comment text, so a deeply nested comment must not stop the analysis of other files. */

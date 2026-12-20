@@ -2,6 +2,7 @@ package org.orebron.gdscript.checks;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * A rule that reports what one of Godot's GDScript warnings reports, without the engine's type information. Like
@@ -19,7 +20,7 @@ abstract class GodotWarningCheck implements Check {
 
   @Override public final List<Violation> check(SourceFile file, int unused) {
     if (file.tokens().isEmpty()) return List.of();
-    var ignores = WarningIgnores.of(file.tokens());
+    var ignores = file.warningIgnores();
     return find(file).stream().filter(violation -> !ignores.ignores(warningOf(violation), violation.line()))
         .sorted(Comparator.comparingInt(Violation::line).thenComparingInt(Violation::column)).toList();
   }
@@ -28,7 +29,7 @@ abstract class GodotWarningCheck implements Check {
 
   /** Where Godot documents the warning. */
   static String godotNote(String warning) {
-    return "<p>This is Godot's <code>" + warning.toUpperCase() + "</code> warning; <code>@warning_ignore(\"" + warning
+    return "<p>This is Godot's <code>" + warning.toUpperCase(Locale.ROOT) + "</code> warning; <code>@warning_ignore(\"" + warning
         + "\")</code> silences it here as in the editor.</p>";
   }
 }

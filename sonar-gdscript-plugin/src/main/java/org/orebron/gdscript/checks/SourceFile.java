@@ -7,13 +7,14 @@ import org.orebron.gdscript.parser.SyntaxNode;
 
 /**
  * What checks may read. Tokens are empty and size is null when lexing failed; the tree is null when parsing failed.
- * The scopes, symbols and calls are built once, on first use, and shared by all checks of the file.
+ * The warning ranges, scopes, symbols and calls are built once, on first use, and shared by all checks of the file.
  */
 public final class SourceFile {
   private final String content;
   private final List<Token> tokens;
   private final SizeMetrics size;
   private final SyntaxNode tree;
+  private WarningIgnores warningIgnores;
   private Scopes scopes;
   private Symbols symbols;
   private Calls calls;
@@ -29,6 +30,11 @@ public final class SourceFile {
   public List<Token> tokens() { return tokens; }
   public SizeMetrics size() { return size; }
   public SyntaxNode tree() { return tree; }
+
+  WarningIgnores warningIgnores() {
+    if (warningIgnores == null) warningIgnores = WarningIgnores.of(tokens);
+    return warningIgnores;
+  }
 
   /** Null when the file did not parse. */
   Scopes scopes() {

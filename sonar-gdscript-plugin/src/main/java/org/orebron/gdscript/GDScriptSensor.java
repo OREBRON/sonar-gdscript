@@ -42,14 +42,15 @@ public final class GDScriptSensor implements Sensor {
   @Override public void execute(SensorContext context) {
     List<ActiveCheck> checks = activeChecks(context);
     var publisher = new AnalysisPublisher(context, fileLinesContextFactory, noSonarFilter);
-    var incomplete = new ArrayList<FileAnalysis>();
+    var incomplete = new IncompleteFiles();
     for (InputFile file : mainFiles(context)) {
       Optional<FileAnalysis> analysis = analyze(context, file, checks);
       if (analysis.isEmpty()) return;
-      publisher.publish(analysis.get());
-      if (!analysis.get().complete()) incomplete.add(analysis.get());
+      FileAnalysis result = analysis.get();
+      publisher.publish(result);
+      if (!result.complete()) incomplete.add(file, result.failure());
     }
-    report(incomplete, context.config().getBoolean(FAIL_ON_INCOMPLETE).orElse(false), LOG);
+    incomplete.report(context.config().getBoolean(FAIL_ON_INCOMPLETE).orElse(false), LOG);
   }
 
   /** Checks whose rule is active, with their limits; settings are validated only for active rules. */
@@ -81,14 +82,28 @@ public final class GDScriptSensor implements Sensor {
         predicates.and(predicates.hasLanguage(GDScriptLanguage.KEY), predicates.hasType(InputFile.Type.MAIN)));
   }
 
-  /** Takes the logger so tests can see what is logged; execute passes LOG. */
-  static void report(List<FileAnalysis> incomplete, boolean failOnIncomplete, Logger log) {
-    incomplete.stream().limit(REPORTED_FILES)
-        .forEach(analysis -> log.warn("Incomplete GDScript analysis of {}: {}", printable(analysis.file()), analysis.failure().message()));
-    if (incomplete.size() > REPORTED_FILES) log.warn("{} more GDScript files were analyzed incompletely", incomplete.size() - REPORTED_FILES);
-    if (failOnIncomplete && !incomplete.isEmpty()) {
-      throw new IllegalStateException(incomplete.size() + " GDScript files were analyzed incompletely and " + FAIL_ON_INCOMPLETE
-          + " is true: " + incomplete.stream().limit(REPORTED_FILES).map(analysis -> printable(analysis.file())).collect(Collectors.joining(", ")));
+  /** Keep only the diagnostics we will print so each file's tokens can be released after publication. */
+  static final class IncompleteFiles {
+    private record Diagnostic(String file, String message) {}
+    private final List<Diagnostic> diagnostics = new ArrayList<>();
+    private int total;
+
+    void add(InputFile file, FileAnalysis.Failure failure) {
+      total++;
+      if (total <= REPORTED_FILES) diagnostics.add(new Diagnostic(printable(file), failure.message()));
+    }
+
+    void report(boolean failOnIncomplete, Logger log) {
+      for (Diagnostic diagnostic : diagnostics) {
+        log.warn("Incomplete GDScript analysis of {}: {}", diagnostic.file(), diagnostic.message());
+      }
+      int remaining = total - diagnostics.size();
+      if (remaining > 0) log.warn("{} more GDScript files were analyzed incompletely", remaining);
+      if (failOnIncomplete && total > 0) {
+        String names = diagnostics.stream().map(Diagnostic::file).collect(Collectors.joining(", "));
+        throw new IllegalStateException(total + " GDScript files were analyzed incompletely and " + FAIL_ON_INCOMPLETE
+            + " is true: " + names);
+      }
     }
   }
 

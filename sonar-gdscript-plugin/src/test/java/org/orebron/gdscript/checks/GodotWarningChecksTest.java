@@ -1,15 +1,21 @@
 package org.orebron.gdscript.checks;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
+import java.util.AbstractList;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 import org.orebron.gdscript.lexer.GDScriptLexer;
+import org.orebron.gdscript.lexer.Token;
 import org.orebron.gdscript.metrics.SizeMetrics;
 import org.orebron.gdscript.parser.GDScriptParser;
 
@@ -204,6 +210,47 @@ class GodotWarningChecksTest {
     var file = parse(source);
     assertTrue(new UnusedSymbolChecks.UnusedParameterCheck().check(file, 0).isEmpty());
     assertEquals(List.of(4, 10), lines(new UnusedSymbolChecks.UnusedVariableCheck().check(file, 0)));
+  }
+
+  @Test
+  @ResourceLock(Resources.LOCALE)
+  void warningNamesAreIndependentOfTheTurkishLocale() throws Exception {
+    Locale previous = Locale.getDefault();
+    try {
+      Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+      var file = parse("""
+          func f():
+          \t@warning_ignore("UNUSED_VARIABLE")
+          \tvar silenced = 1
+          \tvar reported = 2
+          """);
+      var check = new UnusedSymbolChecks.UnusedVariableCheck();
+      assertAll(
+          () -> assertEquals(List.of(4), lines(check.check(file, 0))),
+          () -> assertTrue(check.htmlDescription().contains("UNUSED_VARIABLE"), check.htmlDescription()));
+    } finally {
+      Locale.setDefault(previous);
+    }
+  }
+
+  @Test void unusedNameChecksShareOneScanOfWarningAnnotations() throws Exception {
+    String source = """
+        func f(arg):
+        \t@warning_ignore("unused_variable")
+        \tvar silenced = 1
+        \tvar reported = 2
+        """;
+    var tokens = GDScriptLexer.lex(source);
+    var counted = new AbstractList<Token>() {
+      int reads;
+      @Override public Token get(int index) { reads++; return tokens.get(index); }
+      @Override public int size() { return tokens.size(); }
+    };
+    var file = new SourceFile(source, counted, SizeMetrics.of(tokens), GDScriptParser.parse(tokens));
+    assertEquals(List.of(1), lines(new UnusedSymbolChecks.UnusedParameterCheck().check(file, 0)));
+    int firstPass = counted.reads;
+    assertEquals(List.of(4), lines(new UnusedSymbolChecks.UnusedVariableCheck().check(file, 0)));
+    assertEquals(firstPass, counted.reads, "The second check should reuse the file's warning ranges");
   }
 
   @Test void warningIgnoreGrowsWithTheAnnotationNotNamesTimesLines() throws Exception {
