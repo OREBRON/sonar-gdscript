@@ -48,7 +48,7 @@ def active_rules(host, token, project):
 def issues(host, token, project):
     found, page = [], 1
     while True:
-        result = api(host, token, '/api/issues/search', componentKeys=project, resolved='false', ps=500, p=page)
+        result = api(host, token, '/api/issues/search', components=project, resolved='false', ps=500, p=page)
         found += result['issues']
         if page * 500 >= result['paging']['total']:
             return found
@@ -67,7 +67,8 @@ def main() -> int:
     active = active_rules(arguments.host, token, arguments.project)
     reported = {}
     for issue in issues(arguments.host, token, arguments.project):
-        name = issue['component'].rsplit('/', 1)[-1]
+        # 'project:its/rules/x.gd', or 'project:x.gd' when the folder itself was scanned.
+        name = issue['component'].rsplit(':', 1)[-1].rsplit('/', 1)[-1]
         reported.setdefault((name, issue['rule'].split(':', 1)[1]), []).append(issue.get('line', 0))
     failures = 0
     for fixture in sorted(FIXTURES.glob('*.gd')):
