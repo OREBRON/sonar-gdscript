@@ -67,7 +67,7 @@ two false-positive patterns found (prose with a parenthesis taken for a call,
 
 ## Godot warnings
 
-Twelve rules report what Godot 4.7's GDScript warnings of the same name report,
+Thirteen rules report what Godot 4.7's GDScript warnings of the same name report,
 without the engine's type information. A semantic pass (`Scopes`, `Symbols`)
 resolves each name to the latest local declaration visible in an enclosing
 block, else to a member of the enclosing or an outer class; `a.b` on another
@@ -89,6 +89,7 @@ suppress the same warning. The rules share one set of suppression ranges per fil
 | `unused-private-class-variable` | `UNUSED_PRIVATE_CLASS_VARIABLE` | Major | A class variable whose name starts with `_` and that its class never uses. |
 | `unused-signal` | `UNUSED_SIGNAL` | Minor | A signal its class never emits, connects or refers to. |
 | `shadowed-variable` | `SHADOWED_VARIABLE` | Major | A local, parameter, loop variable or bind with the name of a member of its own class. Base classes and engine names need type data and are not checked. |
+| `unassigned-variable` | `UNASSIGNED_VARIABLE`, `UNASSIGNED_VARIABLE_OP_ASSIGN` | Major | A local variable read, or changed with a compound assignment such as `+=`, before any assignment in source order. As in Godot, an earlier assignment in any branch counts, and reads of variables with a built-in type (`int`, `Array`, ...) are left out because they start with a default value. |
 | `unreachable-code` | `UNREACHABLE_CODE` | Major | The first statement of a block after a `return`, an `if` whose every branch including `else` returns, or a `match` with a catch-all branch whose every branch returns. Accessor bodies are left out, as in Godot. |
 | `unreachable-pattern` | `UNREACHABLE_PATTERN` | Major | Match branches after an unguarded `_` or bare `var name` branch. |
 | `standalone-expression` | `STANDALONE_EXPRESSION`, `STANDALONE_TERNARY` | Major | An expression statement that is not a call, an assignment, an `await` or a string used as a comment. |
@@ -97,11 +98,11 @@ suppress the same warning. The rules share one set of suppression ranges per fil
 | `onready-with-export` | `ONREADY_WITH_EXPORT` | Major | A class variable with both `@onready` and an `@export` annotation. |
 
 Godot's own tests are the reference: in the 357 GDScript tests of Godot 4.7.2
-that pass and parse, the expected `.out` files list 49 of these warnings, and
-the rules report exactly those 49 and nothing else. Godot's other warnings need
-types (`UNSAFE_*`, `INTEGER_DIVISION`, `RETURN_VALUE_DISCARDED`), flow analysis
-(`UNASSIGNED_VARIABLE`), base classes or engine names (`SHADOWED_*` beyond the
-own class), or Unicode confusables data, and are not implemented.
+that pass and parse, the expected `.out` files list 53 of these warnings, and
+the rules report exactly those 53 and nothing else. Godot's other warnings are
+not implemented; many need types (`UNSAFE_*`, `INTEGER_DIVISION`,
+`RETURN_VALUE_DISCARDED`), base classes or engine names (`SHADOWED_*` beyond the
+own class), or Unicode confusables data.
 
 ## Security review rules
 
@@ -164,7 +165,7 @@ resulting debt has not been read on a server yet.
 | 0min | `task-comment` |
 | 1min | `line-length` |
 | 2min | `get-node-without-onready` |
-| 5min | `naming-convention`, `empty-block`, `commented-code`, `duplicate-string`, `collapsible-if`, `boolean-literal-comparison`, `unused-variable`, `unused-local-constant`, `unused-parameter`, `unused-private-class-variable`, `unused-signal`, `shadowed-variable`, `unreachable-code`, `unreachable-pattern`, `standalone-expression`, `empty-file`, `onready-with-export` |
+| 5min | `naming-convention`, `empty-block`, `commented-code`, `duplicate-string`, `collapsible-if`, `boolean-literal-comparison`, `unused-variable`, `unused-local-constant`, `unused-parameter`, `unused-private-class-variable`, `unused-signal`, `shadowed-variable`, `unassigned-variable`, `unreachable-code`, `unreachable-pattern`, `standalone-expression`, `empty-file`, `onready-with-export` |
 | 10min | `function-complexity`, `nesting-depth`, `identical-branches` |
 | 15min | `process-execution`, `shell-open-dynamic`, `rpc-any-peer` |
 | 20min | `function-length`, `too-many-parameters`, `too-many-returns` |

@@ -341,3 +341,27 @@ a large array followed by a syntax error. A live heap histogram taken while
 publishing file 25 counted 250,325 lexer tokens before the change and 10,013
 after it, the same count as for file 1. The sensor published all 25 analysis
 errors in both runs. These checks ran locally without a SonarQube server.
+
+## Unassigned variables (local, 2026-12-21)
+
+`unassigned-variable` follows the analyzer of Godot 4.7.2 (`gdscript_analyzer.cpp`
+at tag `4.7.2-stable`): assignments to a local count in source order, a read at
+count 0 warns unless the type is built in, a compound assignment that is the
+first one warns for every type, and a lambda's body is resolved after the
+statement the lambda is in.
+
+- `mvn verify` passes 274 tests (lexer 50, parser 48, plugin 176).
+- All 357 Godot tests that pass (337) or end in a runtime error (20 of them with
+  a `.gd` file that parses) were compared with their `.out` files for the
+  thirteen Godot-warning rules: 53 warnings expected, the same 53 reported, 4 of
+  them from this rule.
+- The rule reports nothing in 1,643 public `.gd` files that all parse: the demo
+  projects (462), gdUnit4 `0cd4eb7`, GUT `cf45f66`, Dialogue Manager `48d7f71`
+  and Dialogic `d0f4063`. So these projects show no false positive, and no real
+  finding either.
+- One function with 20,000 variables and one statement with 60,000 reads each
+  take under 0.5 s.
+
+One known difference from Godot: a lambda in the header of an `if`, `for` or
+`while` is resolved by Godot after the first statement of the body, here before
+it. Not verified: the rule on a server.

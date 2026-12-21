@@ -48,6 +48,8 @@ final class Symbols {
     final SyntaxNode function;
     final Token keyword;
     int uses;
+    /** Where a local variable's name is read or assigned, in source order; not filled for other kinds. */
+    final List<Token> references = new ArrayList<>();
 
     Declaration(Kind kind, Token name, SyntaxNode scope, int visibleFrom, SyntaxNode function, Token keyword) {
       this.kind = kind;
@@ -227,6 +229,7 @@ final class Symbols {
       if (token.kind() != TokenKind.IDENTIFIER || declarationOffsets.contains(token.offset())) continue;
       if (Keywords.isReserved(token.text()) || !byName.containsKey(token.text())) continue;
       Token before = scopes.significantBefore(i);
+      if (before != null && before.text().equals("func")) continue; // a lambda's own name, only used to debug
       boolean memberOnly = false;
       if (before != null && TokenRanges.is(before, ".")) {
         Token owner = scopes.significantBefore(scopes.indexOf(before));
@@ -239,7 +242,9 @@ final class Symbols {
       }
       Declaration target = memberOnly ? null : local(token, i);
       if (target == null) target = member(token, i);
-      if (target != null) target.uses++;
+      if (target == null) continue;
+      target.uses++;
+      if (target.kind == Kind.LOCAL_VARIABLE) target.references.add(token);
     }
   }
 

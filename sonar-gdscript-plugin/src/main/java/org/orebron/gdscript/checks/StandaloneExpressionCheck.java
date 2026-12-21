@@ -19,7 +19,7 @@ public final class StandaloneExpressionCheck extends GodotWarningCheck {
   private static final Set<SyntaxKind> STATEMENT_BLOCKS = EnumSet.of(SyntaxKind.FUNCTION, SyntaxKind.ACCESSOR, SyntaxKind.LAMBDA,
       SyntaxKind.IF, SyntaxKind.ELIF, SyntaxKind.ELSE, SyntaxKind.FOR, SyntaxKind.WHILE, SyntaxKind.MATCH_BRANCH,
       SyntaxKind.CATCH_ALL_BRANCH);
-  private static final Set<String> ASSIGNMENTS = Set.of("=", "+=", "-=", "*=", "/=", "%=", "**=", "<<=", ">>=", "&=", "|=", "^=");
+  static final Set<String> ASSIGNMENTS = Set.of("=", "+=", "-=", "*=", "/=", "%=", "**=", "<<=", ">>=", "&=", "|=", "^=");
   /** Operators that do not end the expression's last call: member access and brackets. */
   private static final Set<String> POSTFIX = Set.of(".", "(", ")", "[", "]", "{", "}", ",", ":");
   private static final String TERNARY = "Remove this conditional expression";

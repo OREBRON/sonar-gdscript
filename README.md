@@ -34,11 +34,11 @@ Godot source (.gd)
   comments, naming conventions, empty blocks, commented-out code, duplicated
   strings, collapsible ifs, too many returns (opt-in), boolean literal
   comparisons and identical branches.
-- Twelve rules matching Godot's own GDScript warnings, on a scope and symbol
+- Thirteen rules matching Godot's own GDScript warnings, on a scope and symbol
   model: unused variables, constants, parameters, private class variables and
-  signals, shadowed members, unreachable code and patterns, standalone
-  expressions, empty files, and `@onready` mistakes. `@warning_ignore` is
-  honoured.
+  signals, shadowed members, variables used before they are assigned,
+  unreachable code and patterns, standalone expressions, empty files, and
+  `@onready` mistakes. `@warning_ignore` is honoured.
 - Eleven security review rules from the [security plan](docs/security-plan.md):
   process execution, shell commands, `shell_open`,
   `JavaScriptBridge.eval`, resource packs, object decoding, `any_peer` RPCs,

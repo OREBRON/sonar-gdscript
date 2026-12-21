@@ -32,8 +32,8 @@ class GDScriptRegistrationTest {
       "too-many-parameters", "nesting-depth", "task-comment", "naming-convention", "empty-block", "commented-code",
       "duplicate-string", "collapsible-if", "too-many-returns", "boolean-literal-comparison", "identical-branches",
       "unused-variable", "unused-local-constant", "unused-parameter", "unused-private-class-variable", "unused-signal",
-      "shadowed-variable", "unreachable-code", "unreachable-pattern", "standalone-expression", "empty-file",
-      "get-node-without-onready", "onready-with-export", "process-execution", "shell-command", "shell-open-dynamic",
+      "shadowed-variable", "unassigned-variable", "unreachable-code", "unreachable-pattern", "standalone-expression",
+      "empty-file", "get-node-without-onready", "onready-with-export", "process-execution", "shell-command", "shell-open-dynamic",
       "javascript-eval", "resource-pack-loading", "object-decoding", "rpc-any-peer", "hardcoded-credential",
       "weak-hash", "aes-ecb-reference", "tls-unsafe-options", "parsing-failure");
 

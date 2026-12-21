@@ -61,6 +61,132 @@ class GodotWarningChecksTest {
     assertEquals(List.of(3), lines(new UnusedSymbolChecks.UnusedSignalCheck().check(file, 0)));
   }
 
+  /** The code of Godot 4.7.2's tests unassigned_variable, unassigned_variable_op_assign and unassigned_builtin_typed. */
+  @Test void unassignedVariablesFollowGodotsTests() throws Exception {
+    var violations = unassigned("""
+        func test():
+        \tvar unassigned
+        \tprint(unassigned)
+        \tunassigned = "something"
+        \tvar a
+        \tprint(a)
+        \tif a:
+        \t\ta = 1
+        \t\tprint(a)
+        \tprint(a)
+        \tvar __: int
+        \t__ += 15
+        \tvar array: Array
+        \tarray.assign([1, 2, 3])
+        """);
+    assertEquals(List.of(3, 6, 7, 12), lines(violations));
+    assertEquals("Assign a value to \"unassigned\" before using it.", violations.get(0).message());
+    assertEquals("Initialize the variable \"__\" before changing it with \"+=\".", violations.get(3).message());
+  }
+
+  @Test void onlyBuiltInTypesStartWithAValue() throws Exception {
+    assertEquals(List.of(3, 7, 9), lines(unassigned("""
+        func f():
+        \tvar node: Node
+        \tprint(node)
+        \tvar items: Array[Node]
+        \tprint(items)
+        \tvar anything: Variant
+        \tprint(anything)
+        \tvar axis: Vector2.Axis
+        \tprint(axis)
+        """)));
+  }
+
+  @Test void anInitializerAssigns() throws Exception {
+    assertEquals(List.of(), lines(unassigned("""
+        func f():
+        \tvar a = 1
+        \tvar b := 1
+        \tvar c: Node = null
+        \tvar d : = 1
+        \ta += 1
+        \tprint(a, b, c, d)
+        """)));
+  }
+
+  @Test void theAssignedValueIsReadBeforeTheAssignment() throws Exception {
+    assertEquals(List.of(3, 5, 5, 8), lines(unassigned("""
+        func f():
+        \tvar a
+        \ta = a
+        \tvar b
+        \tb += b
+        \tvar c
+        \tc = [
+        \t\tc,
+        \t]
+        \tprint(a, b, c)
+        """)));
+  }
+
+  @Test void aLambdaRunsAfterTheStatementItIsIn() throws Exception {
+    assertEquals(List.of(7, 11), lines(unassigned("""
+        func f():
+        \tvar a
+        \ta = func(): return a
+        \tvar b
+        \tb = call(func():
+        \t\treturn b)
+        \tvar c; print(func(): return c)
+        \tvar d
+        \tvar e = func():
+        \t\tvar inner
+        \t\tprint(inner)
+        \t\td = 1
+        \tprint(a, b, d, e)
+        """)));
+  }
+
+  @Test void writingToAMemberOrElementReadsTheVariable() throws Exception {
+    assertEquals(List.of(3, 5), lines(unassigned("""
+        func f():
+        \tvar a
+        \ta.x = 1
+        \tvar b
+        \tb[0] = 1
+        """)));
+  }
+
+  @Test void otherNamesAreNotTheVariable() throws Exception {
+    assertEquals(List.of(), lines(unassigned("""
+        var member
+        func f(other):
+        \tprint(member)
+        \tvar a
+        \tprint(other.a, {a = 1}, func a(): pass)
+        \tfor item in other:
+        \t\tprint(item)
+        \ta = 1
+        """)));
+  }
+
+  @Test void eachUnassignedWarningIsSilencedByItsOwnName() throws Exception {
+    assertEquals(List.of(4, 9), lines(unassigned("""
+        func f():
+        \tvar a
+        \t@warning_ignore("unassigned_variable_op_assign")
+        \tprint(a)
+        \t@warning_ignore("unassigned_variable")
+        \tprint(a)
+        \tvar b: int
+        \t@warning_ignore("unassigned_variable")
+        \tb += 1
+        \tvar c: int
+        \t@warning_ignore("unassigned_variable_op_assign")
+        \tc += 1
+        """)));
+  }
+
+  private static List<Violation> unassigned(String source) throws Exception {
+    return new UnassignedVariableCheck().check(parse(source), 0);
+  }
+
   @Test void shadowingComparesWithTheSameClassOnly() throws Exception {
     String source = """
         var health = 1
