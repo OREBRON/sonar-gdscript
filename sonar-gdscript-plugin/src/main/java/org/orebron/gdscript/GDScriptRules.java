@@ -3,6 +3,7 @@ import org.orebron.gdscript.checks.Check;
 import org.orebron.gdscript.checks.Checks;
 import org.sonar.api.issue.impact.Severity;
 import org.sonar.api.issue.impact.SoftwareQuality;
+import org.sonar.api.rules.CleanCodeAttribute;
 import org.sonar.api.rules.RuleType;
 import org.sonar.api.server.rule.RuleParamType;
 import org.sonar.api.server.rule.RulesDefinition;
@@ -19,6 +20,9 @@ public final class GDScriptRules implements RulesDefinition {
         .setSeverity(check.severity()).setType(check.type()).setTags(check.tags().toArray(String[]::new));
     rule.setDebtRemediationFunction(rule.debtRemediationFunctions().constantPerIssue(check.remediationEffort()));
     if (check.type() == RuleType.VULNERABILITY) rule.addDefaultImpact(SoftwareQuality.SECURITY, impact(check.severity()));
+    if (check.type() == RuleType.BUG) {
+      rule.addDefaultImpact(SoftwareQuality.RELIABILITY, impact(check.severity())).setCleanCodeAttribute(CleanCodeAttribute.LOGICAL);
+    }
     if (!check.cwe().isEmpty()) rule.addCwe(check.cwe().stream().mapToInt(Integer::intValue).toArray());
     if (!check.owasp2021().isEmpty()) rule.addOwaspTop10(OwaspTop10Version.Y2021, check.owasp2021().toArray(OwaspTop10[]::new));
     check.limit().ifPresent(limit -> rule.createParam(limit.key()).setType(RuleParamType.INTEGER)

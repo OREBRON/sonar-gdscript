@@ -7,6 +7,7 @@ import org.orebron.gdscript.checks.Symbols.Declaration;
 import org.orebron.gdscript.checks.Symbols.Kind;
 import org.orebron.gdscript.lexer.Token;
 import org.orebron.gdscript.lexer.TokenKind;
+import org.sonar.api.rules.RuleType;
 
 /**
  * Local variables read, or changed with a compound assignment, before their first assignment. Like Godot's analyzer
@@ -22,6 +23,7 @@ public final class UnassignedVariableCheck extends GodotWarningCheck {
   private static final String COMPOUND = "Initialize";
 
   @Override public String key() { return "unassigned-variable"; }
+  @Override public RuleType type() { return RuleType.BUG; }
   @Override public String name() { return "Local variables should be assigned before they are used"; }
   @Override public String severity() { return "MAJOR"; }
   @Override public String remediationEffort() { return "5min"; }

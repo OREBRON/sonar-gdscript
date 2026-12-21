@@ -19,6 +19,7 @@ import org.sonar.api.SonarProduct;
 import org.sonar.api.config.PropertyDefinition;
 import org.sonar.api.issue.impact.Severity;
 import org.sonar.api.issue.impact.SoftwareQuality;
+import org.sonar.api.rules.CleanCodeAttribute;
 import org.sonar.api.rules.RuleType;
 import org.sonar.api.server.debt.DebtRemediationFunction;
 import org.sonar.api.server.rule.RuleParamType;
@@ -33,9 +34,15 @@ class GDScriptRegistrationTest {
       "duplicate-string", "collapsible-if", "too-many-returns", "boolean-literal-comparison", "identical-branches",
       "unused-variable", "unused-local-constant", "unused-parameter", "unused-private-class-variable", "unused-signal",
       "shadowed-variable", "unassigned-variable", "unreachable-code", "unreachable-pattern", "standalone-expression",
-      "empty-file", "get-node-without-onready", "onready-with-export", "process-execution", "shell-command", "shell-open-dynamic",
+      "empty-file", "get-node-without-onready", "onready-with-export", "identical-expressions", "duplicate-condition",
+      "self-assignment", "process-execution", "shell-command", "shell-open-dynamic",
       "javascript-eval", "resource-pack-loading", "object-decoding", "rpc-any-peer", "hardcoded-credential",
       "weak-hash", "aes-ecb-reference", "tls-unsafe-options", "parsing-failure");
+
+  /** The rules for code that does not do what it looks like it does; docs/rules.md lists them under "Rule types". */
+  private static final Set<String> BUG_KEYS = Set.of("identical-expressions", "duplicate-condition", "self-assignment",
+      "unassigned-variable", "unreachable-code", "unreachable-pattern", "standalone-expression", "get-node-without-onready",
+      "onready-with-export");
 
   /** The documented security review rules that flag a call to review rather than a weakness with a CWE. */
   private static final Set<String> REVIEW_RULES_WITHOUT_CWE = Set.of("process-execution", "shell-open-dynamic");
@@ -143,6 +150,21 @@ class GDScriptRegistrationTest {
       if (rule.type() != RuleType.VULNERABILITY) continue;
       assertEquals(impacts.get(rule.severity()), rule.defaultImpacts().get(SoftwareQuality.SECURITY), rule.key());
     }
+  }
+
+  @Test void exactlyTheDocumentedRulesAreBugs() {
+    assertEquals(BUG_KEYS, repository().rules().stream().filter(rule -> rule.type() == RuleType.BUG)
+        .map(RulesDefinition.Rule::key).collect(Collectors.toSet()));
+  }
+
+  @Test void everyBugHasOnlyAMediumReliabilityImpact() {
+    for (var key : BUG_KEYS) {
+      assertEquals(Map.of(SoftwareQuality.RELIABILITY, Severity.MEDIUM), repository().rule(key).defaultImpacts(), key);
+    }
+  }
+
+  @Test void everyBugIsALogicalProblemInTheCleanCodeTaxonomy() {
+    for (var key : BUG_KEYS) assertEquals(CleanCodeAttribute.LOGICAL, repository().rule(key).cleanCodeAttribute(), key);
   }
 
   @Test void limitedRulesDefaultToTheDocumentedParameterValues() {

@@ -157,6 +157,26 @@ class GDScriptParserTest {
     assertEquals(3, count(script, SyntaxKind.LOGICAL_OPERATOR));
   }
 
+  @Test void binaryOperationsEndAtTheirOperandsByPrecedence() throws Exception {
+    assertEquals(List.of("b * c", "a + b * c", "a + b * c - d"), operations("a + b * c - d"));
+    assertEquals(List.of("a ** b"), operations("-a ** b"));
+    assertEquals(List.of("x not in y"), operations("not x not in y"));
+    assertEquals(List.of("p or q", "(p or q) and r"), operations("(p or q) and r"));
+    assertEquals(List.of("a == b", "c < d"), operations("a == b if c < d else e as int"));
+  }
+
+  @Test void binaryOperationsLeaveBlocksInTheirOperandsWhereTheyWere() throws Exception {
+    SyntaxNode script = parse("var v = [func(): return a - b] + c\n");
+    assertEquals(List.of(SyntaxKind.LAMBDA, SyntaxKind.BINARY_OPERATION), script.children().stream().map(SyntaxNode::kind).toList());
+  }
+
+  /** The text from each left operand's first token to the right operand's last, in the order the parser closes them. */
+  private static List<String> operations(String expression) throws Exception {
+    String source = "var v = " + expression + "\n";
+    return parse(source).descendantsAndSelf().filter(node -> node.kind() == SyntaxKind.BINARY_OPERATION)
+        .map(node -> source.substring(node.children().get(0).token().offset(), node.last().endOffset())).toList();
+  }
+
   @Test void nestsBodiesInsideTheirOwners() throws Exception {
     SyntaxNode function = parse("func f():\n\tif a:\n\t\tvar g = func(): return 1\n\telif b:\n\t\tpass\n").children().get(0);
     assertEquals(SyntaxKind.FUNCTION, function.kind());

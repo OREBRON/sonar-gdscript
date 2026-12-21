@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import org.orebron.gdscript.parser.SyntaxKind;
 import org.orebron.gdscript.parser.SyntaxNode;
+import org.sonar.api.rules.RuleType;
 
 /** Match branches after an unguarded branch with a wildcard or bind pattern, which catches everything first. */
 public final class UnreachablePatternCheck extends GodotWarningCheck {
   @Override public String key() { return "unreachable-pattern"; }
+  @Override public RuleType type() { return RuleType.BUG; }
   @Override public String name() { return "Match branches should not follow a catch-all branch"; }
   @Override public String severity() { return "MAJOR"; }
   @Override public String remediationEffort() { return "5min"; }

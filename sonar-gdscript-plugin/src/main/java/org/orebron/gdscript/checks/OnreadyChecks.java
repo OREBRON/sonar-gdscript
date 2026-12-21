@@ -3,6 +3,7 @@ package org.orebron.gdscript.checks;
 import java.util.List;
 import org.orebron.gdscript.lexer.Token;
 import org.orebron.gdscript.lexer.TokenKind;
+import org.sonar.api.rules.RuleType;
 
 /** Godot's warnings about when class variables get their values: before or after the node enters the tree. */
 final class OnreadyChecks {
@@ -11,6 +12,7 @@ final class OnreadyChecks {
   /** A non-static class variable initialized with $, % or get_node() but without @onready. */
   static final class GetNodeWithoutOnreadyCheck extends GodotWarningCheck {
     @Override public String key() { return "get-node-without-onready"; }
+    @Override public RuleType type() { return RuleType.BUG; }
     @Override public String name() { return "Class variables initialized with get_node() should use @onready"; }
     @Override public String severity() { return "MAJOR"; }
     @Override public String remediationEffort() { return "2min"; }
@@ -66,6 +68,7 @@ final class OnreadyChecks {
   /** A class variable with both @onready and an @export annotation: the scene's exported value gets overwritten. */
   static final class OnreadyWithExportCheck extends GodotWarningCheck {
     @Override public String key() { return "onready-with-export"; }
+    @Override public RuleType type() { return RuleType.BUG; }
     @Override public String name() { return "Exported variables should not use @onready"; }
     @Override public String severity() { return "MAJOR"; }
     @Override public String remediationEffort() { return "5min"; }

@@ -221,6 +221,69 @@ class ChecksTest {
     assertEquals(List.of(2), lines(new LineLengthCheck().check(file, 3)));
   }
 
+  @Test void identicalExpressionsNameTheOperator() throws Exception {
+    var violations = new BugPatternChecks.IdenticalExpressionsCheck().check(parse("func f(x):\n\treturn x not in x\n"), 0);
+    assertEquals(List.of("Correct one of the identical expressions on both sides of \"not in\"."),
+        violations.stream().map(Violation::message).toList());
+  }
+
+  @Test void identicalExpressionsIgnoreLineBreaksAndComments() throws Exception {
+    String source = "func f(x):\n\tvar a = x.y \\\n\t\t- x . y\n\treturn (x[0] # first\n\t\t== # second\n\t\tx[0])\n";
+    assertEquals(List.of(3, 5), lines(new BugPatternChecks.IdenticalExpressionsCheck().check(parse(source), 0)));
+  }
+
+  @Test void identicalExpressionsLeaveOutCallsHoweverTheyAreWritten() throws Exception {
+    for (String operand : new String[]{"f()", "x.f()", "x[0](1)", "(await x.done)", "preload(\"a.gd\")", "[f()]", "1", "\"a\"", "[true, null]"}) {
+      var file = parse("func g(x):\n\treturn " + operand + " == " + operand + "\n");
+      assertTrue(new BugPatternChecks.IdenticalExpressionsCheck().check(file, 0).isEmpty(), operand);
+    }
+  }
+
+  @Test void duplicateConditionNamesTheFirstLine() throws Exception {
+    var violations = new BugPatternChecks.DuplicateConditionCheck().check(parse("func f(x):\n\tif x:\n\t\tpass\n\telif x:\n\t\tpass\n"), 0);
+    assertEquals(List.of("Correct this condition, which is the same as the one on line 2, or remove this branch."),
+        violations.stream().map(Violation::message).toList());
+  }
+
+  @Test void duplicateConditionReadsPastColonsInsideTheCondition() throws Exception {
+    String source = """
+        func f(x):
+        \tif x == {a: 1}:
+        \t\tpass
+        \telif x == {a: 2}: pass
+        \telif x == {a: 1}: pass
+        \telif x.any(func(i): return i): pass
+        \telif x.any(func(i): return i): pass
+        """;
+    assertEquals(List.of(5), lines(new BugPatternChecks.DuplicateConditionCheck().check(parse(source), 0)));
+  }
+
+  @Test void selfAssignmentLeavesOutEveryAccessorForm() throws Exception {
+    for (String accessors : new String[]{": set = g", ": get = g", ": int = 1: set = g", " = {a = 1}:\n\tset(v):\n\t\tx = v",
+        ":\n\tget:\n\t\treturn 1"}) {
+      var file = parse("var x" + accessors + "\nfunc f():\n\tself.x = self.x\n");
+      assertTrue(new BugPatternChecks.SelfAssignmentCheck().check(file, 0).isEmpty(), accessors);
+    }
+    var plain = parse("var x: Dictionary = {set: 1}\nfunc f():\n\tself.x = self.x\n");
+    assertEquals(List.of(3), lines(new BugPatternChecks.SelfAssignmentCheck().check(plain, 0)));
+  }
+
+  @Test void selfAssignmentResolvesBothSides() throws Exception {
+    String source = """
+        var x
+        func f(x):
+        \tself.x = x
+        \tx = self.x
+        \tx = \\
+        \t\tx # nothing
+        \tvar g = func(): x = x
+        class Inner:
+        \tfunc f():
+        \t\tself.x = x
+        """;
+    assertEquals(List.of(5, 7), lines(new BugPatternChecks.SelfAssignmentCheck().check(parse(source), 0)));
+  }
+
   @Test void treeChecksSkipFilesThatDidNotParse() {
     var file = new SourceFile("func f(a, b, c):\n", List.of(), null, null);
     for (Check check : Checks.ALL) {

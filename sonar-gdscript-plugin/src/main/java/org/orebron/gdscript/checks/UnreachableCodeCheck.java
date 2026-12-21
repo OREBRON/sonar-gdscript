@@ -10,6 +10,7 @@ import java.util.Set;
 import org.orebron.gdscript.lexer.Token;
 import org.orebron.gdscript.parser.SyntaxKind;
 import org.orebron.gdscript.parser.SyntaxNode;
+import org.sonar.api.rules.RuleType;
 
 /**
  * The first statement of a block after the block has returned, as Godot's parser decides it: a return statement, an
@@ -21,6 +22,7 @@ public final class UnreachableCodeCheck extends GodotWarningCheck {
       SyntaxKind.ELIF, SyntaxKind.ELSE, SyntaxKind.FOR, SyntaxKind.WHILE, SyntaxKind.MATCH_BRANCH, SyntaxKind.CATCH_ALL_BRANCH);
 
   @Override public String key() { return "unreachable-code"; }
+  @Override public RuleType type() { return RuleType.BUG; }
   @Override public String name() { return "All code should be reachable"; }
   @Override public String severity() { return "MAJOR"; }
   @Override public String remediationEffort() { return "5min"; }

@@ -42,10 +42,12 @@ final class Expressions {
 
   private void binary(int minimum) throws ParseException {
     TokenStream tokens = grammar.tokens;
-    grammar.enter(tokens.peek());
+    Token first = tokens.peek();
+    grammar.enter(first);
     unary();
     for (int precedence = infixPrecedence(); precedence >= minimum; precedence = infixPrecedence()) {
-      infix(tokens.next(), precedence);
+      Token leftLast = tokens.lastConsumed();
+      infix(first, leftLast, tokens.next(), precedence);
     }
     grammar.leave();
   }
@@ -59,11 +61,12 @@ final class Expressions {
     return operator ? INFIX.getOrDefault(token.text(), -1) : -1;
   }
 
-  private void infix(Token operator, int precedence) throws ParseException {
+  private void infix(Token leftFirst, Token leftLast, Token operator, int precedence) throws ParseException {
     switch (operator.text()) {
       case "not" -> {
         grammar.tokens.expect("in");
         binary(IN + 1);
+        grammar.tree.binary(operator, leftFirst, leftLast);
       }
       case "if" -> conditional(operator);
       case "is" -> {
@@ -75,6 +78,7 @@ final class Expressions {
       default -> {
         if (precedence == OR || precedence == AND) grammar.tree.leaf(SyntaxKind.LOGICAL_OPERATOR, operator);
         binary(precedence + 1);
+        grammar.tree.binary(operator, leftFirst, leftLast);
       }
     }
   }

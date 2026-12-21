@@ -39,6 +39,10 @@ Godot source (.gd)
   signals, shadowed members, variables used before they are assigned,
   unreachable code and patterns, standalone expressions, empty files, and
   `@onready` mistakes. `@warning_ignore` is honoured.
+- Three bug-pattern rules: identical expressions on both sides of an operator,
+  a condition repeated in one `if`/`elif` chain, and self-assignment. Together
+  with six of the Godot-warning rules they are bugs with a reliability impact
+  ([rule types](docs/rules.md#rule-types)).
 - Eleven security review rules from the [security plan](docs/security-plan.md):
   process execution, shell commands, `shell_open`,
   `JavaScriptBridge.eval`, resource packs, object decoding, `any_peer` RPCs,
@@ -60,8 +64,8 @@ Godot source (.gd)
   from the lexer's tokens. SonarQube's copy-paste detector
   (CPD) compares these tokens to find duplicated blocks; a comment containing
   `NOSONAR` drops the issues on its line.
-- A remediation effort on every rule, so issues add up to technical debt and
-  security remediation effort ([rules](docs/rules.md#remediation-effort)).
+- A remediation effort on every rule, so issues add up to technical debt,
+  reliability and security remediation effort ([rules](docs/rules.md#remediation-effort)).
 - Unit and sensor-fixture tests, Maven packaging, and documentation checks.
 - Research, architecture decisions and an acceptance-driven roadmap.
 

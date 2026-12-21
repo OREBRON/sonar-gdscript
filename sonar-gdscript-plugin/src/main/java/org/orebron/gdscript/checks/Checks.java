@@ -11,6 +11,8 @@ public final class Checks {
       new FunctionLengthCheck(), new ParameterCountCheck(), new NestingDepthCheck(), new TaskCommentCheck(),
       new NamingConventionCheck(), new EmptyBlockCheck(), new CommentedCodeCheck(), new DuplicateStringCheck(),
       new CollapsibleIfCheck(), new TooManyReturnsCheck(), new BooleanLiteralCheck(), new IdenticalBranchesCheck(),
+      new BugPatternChecks.IdenticalExpressionsCheck(), new BugPatternChecks.DuplicateConditionCheck(),
+      new BugPatternChecks.SelfAssignmentCheck(),
       new UnusedSymbolChecks.UnusedVariableCheck(), new UnusedSymbolChecks.UnusedLocalConstantCheck(),
       new UnusedSymbolChecks.UnusedParameterCheck(), new UnusedSymbolChecks.UnusedPrivateClassVariableCheck(),
       new UnusedSymbolChecks.UnusedSignalCheck(), new ShadowedVariableCheck(), new UnassignedVariableCheck(),

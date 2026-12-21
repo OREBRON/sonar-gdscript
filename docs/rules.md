@@ -104,6 +104,18 @@ not implemented; many need types (`UNSAFE_*`, `INTEGER_DIVISION`,
 `RETURN_VALUE_DISCARDED`), base classes or engine names (`SHADOWED_*` beyond the
 own class), or Unicode confusables data.
 
+## Bug patterns
+
+Three rules find code that repeats itself where a difference was meant. They
+follow SonarSource's S1764, S1862 and S1656 for other languages and compare
+tokens, so spacing and comments do not matter but `a == b` and `b == a` differ.
+
+| Rule | Severity | Finding |
+|---|---|---|
+| `identical-expressions` | Major | The same expression on both sides of a comparison, `and`/`or`, `in`/`not in`, `-`, `/`, `%`, `&`, `\|` or `^`. `+`, `*`, `**` and shifts are left out, and so are expressions with a call, an `await` or a lambda, and those made of literals only (`1 == 1`). In `a - b - b` the left side is `a - b`, so nothing is reported. Reported on the operator. |
+| `duplicate-condition` | Major | An `elif` whose condition already appeared earlier in the same chain. Conditions with an `await`, a lambda, or a call whose name contains `rand` or starts with `pop`, `next` or `read` are left out, because they may give another value. An `if` inside the `else` is not compared. Reported on the `elif`. |
+| `self-assignment` | Major | `x = x`, also with `self.` on either side, when both sides are the same local name or class variable of the file. Class variables with a `set` or `get` accessor, inherited properties, members of other objects and elements are left out: assigning them may run a setter. Reported on the start of the statement. |
+
 ## Security review rules
 
 The security plan's level L1 review rules (S2), without types: each matches a
@@ -148,11 +160,23 @@ parser-failure rules for other languages (`python:ParsingError`, S2260). The
 rule is in the default profile; strict mode (`sonar.gdscript.failOnIncompleteAnalysis`)
 is unchanged and still off by default.
 
+## Rule types
+
+| Type | Impact | Rules |
+|---|---|---|
+| Vulnerability | SECURITY | The security review rules. |
+| Bug | RELIABILITY | `identical-expressions`, `duplicate-condition`, `self-assignment`, `unassigned-variable`, `unreachable-code`, `unreachable-pattern`, `standalone-expression`, `get-node-without-onready`, `onready-with-export` |
+| Code smell | MAINTAINABILITY | All others. |
+
+A bug rule finds code that does not do what it looks like it does. Its issues
+count toward the reliability rating instead of technical debt. All bug rules are
+Major, which gives a MEDIUM impact, and have the clean code attribute LOGICAL.
+
 ## Remediation effort
 
 Every rule has a constant remediation effort per issue. SonarQube adds the
-efforts up into technical debt (code smells) and security remediation effort
-(vulnerabilities), from which it derives the debt ratio and the ratings; a rule
+efforts up into technical debt (code smells), reliability remediation effort
+(bugs) and security remediation effort (vulnerabilities), from which it derives the debt ratio and the ratings; a rule
 without one would add nothing, and the maintainability rating could not leave
 A. The values estimate one fix. They do not grow with the overshoot: a function
 far above the complexity limit costs as much as one just above it.
@@ -165,7 +189,7 @@ resulting debt has not been read on a server yet.
 | 0min | `task-comment` |
 | 1min | `line-length` |
 | 2min | `get-node-without-onready` |
-| 5min | `naming-convention`, `empty-block`, `commented-code`, `duplicate-string`, `collapsible-if`, `boolean-literal-comparison`, `unused-variable`, `unused-local-constant`, `unused-parameter`, `unused-private-class-variable`, `unused-signal`, `shadowed-variable`, `unassigned-variable`, `unreachable-code`, `unreachable-pattern`, `standalone-expression`, `empty-file`, `onready-with-export` |
+| 5min | `naming-convention`, `empty-block`, `commented-code`, `duplicate-string`, `collapsible-if`, `boolean-literal-comparison`, `unused-variable`, `unused-local-constant`, `unused-parameter`, `unused-private-class-variable`, `unused-signal`, `shadowed-variable`, `unassigned-variable`, `unreachable-code`, `unreachable-pattern`, `standalone-expression`, `empty-file`, `onready-with-export`, `identical-expressions`, `duplicate-condition`, `self-assignment` |
 | 10min | `function-complexity`, `nesting-depth`, `identical-branches` |
 | 15min | `process-execution`, `shell-open-dynamic`, `rpc-any-peer` |
 | 20min | `function-length`, `too-many-parameters`, `too-many-returns` |

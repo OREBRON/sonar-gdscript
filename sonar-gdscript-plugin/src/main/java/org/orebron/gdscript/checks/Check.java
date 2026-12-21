@@ -24,8 +24,8 @@ public interface Check {
 
   /**
    * The estimated time to fix one issue, in Sonar's duration format such as {@code 5min}. SonarQube adds it up into
-   * the technical debt of code smells and the security remediation effort of vulnerabilities; without it every issue
-   * costs nothing and the maintainability rating stays A.
+   * the technical debt of code smells and the reliability and security remediation efforts of bugs and vulnerabilities;
+   * without it every issue costs nothing and the maintainability rating stays A.
    */
   String remediationEffort();
 
@@ -34,7 +34,10 @@ public interface Check {
   /** The description section that names the similar-looking code a rule does not report. */
   static String exceptions(String text) { return "<h2>Exceptions</h2><p>" + text + "</p>"; }
 
-  /** Code smell unless the rule says otherwise; security rules are vulnerabilities with a SECURITY impact. */
+  /**
+   * Code smell unless the rule says otherwise. A rule that finds code that does not do what it looks like it does is a
+   * bug with a RELIABILITY impact; security rules are vulnerabilities with a SECURITY impact.
+   */
   default RuleType type() { return RuleType.CODE_SMELL; }
 
   /** The CWE numbers of a security rule. */

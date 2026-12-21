@@ -36,14 +36,21 @@ public final class IdenticalBranchesCheck implements Check {
       if (parent.kind() == SyntaxKind.MATCH) {
         compare(file, children.stream().filter(child -> MATCH_BRANCHES.contains(child.kind())).toList(), violations);
       }
-      for (int i = 0; i < children.size(); i++) {
-        if (children.get(i).kind() != SyntaxKind.IF) continue;
-        int end = i + 1;
-        while (end < children.size() && (children.get(end).kind() == SyntaxKind.ELIF || children.get(end).kind() == SyntaxKind.ELSE)) end++;
-        compare(file, children.subList(i, end), violations);
-      }
+      ifChains(children).forEach(chain -> compare(file, chain, violations));
     });
     return violations;
+  }
+
+  /** Each if among the siblings with the elif and else branches that follow it. */
+  static List<List<SyntaxNode>> ifChains(List<SyntaxNode> siblings) {
+    var chains = new ArrayList<List<SyntaxNode>>();
+    for (int i = 0; i < siblings.size(); i++) {
+      if (siblings.get(i).kind() != SyntaxKind.IF) continue;
+      int end = i + 1;
+      while (end < siblings.size() && (siblings.get(end).kind() == SyntaxKind.ELIF || siblings.get(end).kind() == SyntaxKind.ELSE)) end++;
+      chains.add(siblings.subList(i, end));
+    }
+    return chains;
   }
 
   private void compare(SourceFile file, List<SyntaxNode> branches, List<Violation> violations) {

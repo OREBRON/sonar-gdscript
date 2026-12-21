@@ -10,13 +10,14 @@ import org.orebron.gdscript.lexer.Token;
 import org.orebron.gdscript.lexer.TokenKind;
 import org.orebron.gdscript.parser.SyntaxKind;
 import org.orebron.gdscript.parser.SyntaxNode;
+import org.sonar.api.rules.RuleType;
 
 /**
  * Expression statements whose value is thrown away and that do nothing else: anything but a call, an assignment, an
  * await or a string used as a comment. A conditional expression gets Godot's separate standalone-ternary message.
  */
 public final class StandaloneExpressionCheck extends GodotWarningCheck {
-  private static final Set<SyntaxKind> STATEMENT_BLOCKS = EnumSet.of(SyntaxKind.FUNCTION, SyntaxKind.ACCESSOR, SyntaxKind.LAMBDA,
+  static final Set<SyntaxKind> STATEMENT_BLOCKS = EnumSet.of(SyntaxKind.FUNCTION, SyntaxKind.ACCESSOR, SyntaxKind.LAMBDA,
       SyntaxKind.IF, SyntaxKind.ELIF, SyntaxKind.ELSE, SyntaxKind.FOR, SyntaxKind.WHILE, SyntaxKind.MATCH_BRANCH,
       SyntaxKind.CATCH_ALL_BRANCH);
   static final Set<String> ASSIGNMENTS = Set.of("=", "+=", "-=", "*=", "/=", "%=", "**=", "<<=", ">>=", "&=", "|=", "^=");
@@ -25,6 +26,7 @@ public final class StandaloneExpressionCheck extends GodotWarningCheck {
   private static final String TERNARY = "Remove this conditional expression";
 
   @Override public String key() { return "standalone-expression"; }
+  @Override public RuleType type() { return RuleType.BUG; }
   @Override public String name() { return "Expressions should not be used as statements without effect"; }
   @Override public String severity() { return "MAJOR"; }
   @Override public String remediationEffort() { return "5min"; }

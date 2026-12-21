@@ -365,3 +365,32 @@ statement the lambda is in.
 One known difference from Godot: a lambda in the header of an `if`, `for` or
 `while` is resolved by Godot after the first statement of the body, here before
 it. Not verified: the rule on a server.
+
+## Bug patterns and reliability (local, 2026-12-22)
+
+`identical-expressions`, `duplicate-condition` and `self-assignment` are new,
+and nine rules are now bugs with a RELIABILITY impact ([rules](rules.md), "Rule
+types"). The parser now also keeps each binary operation with its left operand.
+
+- `mvn verify` passes 289 tests (lexer 50, parser 50, plugin 189).
+- The 39 older rules at their default limits and the `classes`, `functions` and
+  `complexity` measures give the same 8,679 lines of output as commit 3395f2d on
+  the public projects below and all of Godot's GDScript tests (2,140 files, 178
+  of which are not meant to parse).
+- The thirteen Godot-warning rules still report the same 53 warnings that
+  Godot's own tests expect.
+- In the 1,643 public `.gd` files of the previous section the three rules report
+  one line, a real mistake: `mouse_filter = mouse_filter` in Dialogic's
+  `text_bubble.gd:243`, where the parameter hides the inherited property that
+  was meant to be set. GUT's `logger = logger # force setter logic` has a setter
+  and is not reported. A first version also reported six comparisons of literals
+  such as `1 == 1` in test code; expressions made of literals only are now left
+  out.
+- The six older rules that became bugs report three lines there, all
+  `unreachable-code` in GUT: statements left after a `return`.
+- One expression with 60,000 operators, one chain with 20,000 branches and
+  30,000 self-assignments each take under 0.5 s per rule.
+
+`identical-expressions` and `duplicate-condition` found nothing in that code, so
+only fixtures show that they work. Not verified: the rule types, the impacts and
+the reliability rating on a server.
