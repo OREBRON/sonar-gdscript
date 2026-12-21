@@ -394,3 +394,34 @@ types"). The parser now also keeps each binary operation with its left operand.
 `identical-expressions` and `duplicate-condition` found nothing in that code, so
 only fixtures show that they work. Not verified: the rule types, the impacts and
 the reliability rating on a server.
+
+## Automated server test (local, 2026-12-22)
+
+`scripts/server_test.py` installed the plugin in a throwaway container of
+Community Build 26.7.0.124771 and scanned with SonarScanner CLI 8.5.0.16571. All
+checks pass, for the first time on a server for everything added since commit
+`93bfcd7`:
+
+- The server has all 42 rules, each with the one impact of its type.
+- The issues of `its/rules` are exactly the marked ones, `parsing-failure` and
+  the three bug patterns included, and none is left on the `# NOSONAR` lines.
+- That project gets 32 bugs, 23 vulnerabilities, reliability and security rating
+  C, and 492 minutes of technical debt, 148 of reliability and 585 of security
+  remediation effort.
+- A deactivated rule is silent, and a lower profile limit and line length apply.
+- A quality gate on `gdscript_incomplete_files` fails for a project with a file
+  that does not parse. Strict mode and an invalid setting fail the scan with one
+  line that names the file or the setting, without a stack trace.
+- The public projects of the previous section, 1,641 files with 120,176 lines of
+  code (the scanner skips two in a hidden folder), are scanned and processed in
+  24 s with no incomplete file.
+
+The server does not return `ncloc_data`, so only the resulting `ncloc` per file is
+compared, not the lines one by one.
+
+Separately, with `-Xmx512m`, every rule together takes 0.7 s on a generated file
+of 50,000 lines and 322,001 tokens, and under 1 s on each of 16 hostile ones, such
+as 255 nested brackets, 15,000 `elif` branches or 80,000 chained operators.
+
+Two builds of the same sources give JARs with the same checksum after
+`scripts/release_files.py`.

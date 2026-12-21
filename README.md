@@ -2,7 +2,11 @@
 
 An independent GDScript analyzer plugin for SonarQube, built for Godot projects.
 
-**Status: early native-plugin foundation, not a production-ready GDScript analyzer.**
+**Status: 1.0.0 is ready but not released yet; until then, build the JAR from source.**
+Every push installs the plugin in SonarQube Community Build 26.7 and 26.12 and
+checks the rules, measures and quality gate of real scans
+([compatibility](#compatibility)). [Changes](CHANGELOG.md) lists what is in it.
+
 This is not a replacement for SonarScanner, the command-line tool that runs an
 analysis and uploads its report, and is not an official SonarSource or Godot product.
 
@@ -24,7 +28,7 @@ Godot source (.gd)
   -> server processing, quality gate, UI
 ```
 
-## Initial scope
+## What it does
 
 - Native `.gd` language registration, a rule repository and a default quality
   profile, "GDScript way" (a quality profile is the set of rules a project
@@ -69,16 +73,12 @@ Godot source (.gd)
 - Unit and sensor-fixture tests, Maven packaging, and documentation checks.
 - Research, architecture decisions and an acceptance-driven roadmap.
 
-Manual scans on one Community Build 26.7 server
-([verification](docs/verification.md)) gave the same measures and the same
-issues per rule as a local recomputation, showed highlighting and duplication,
-and confirmed NOSONAR filtering. The last of them used commit `93bfcd7`: later
-changes, among them `parsing-failure` and the remediation effort, are
-unit-tested only. Still not checked on a server: `ncloc_data` line by line, a
-quality-gate condition on `gdscript_incomplete_files`, and strict mode. The
-metrics plan's acceptance gates also stay open until the measures are compared
-with other line-counting and complexity tools and a scripted, repeatable server
-test has run.
+[`scripts/server_test.py`](scripts/server_test.py) checks all of this on a real
+server: that the server has every rule with its type and impact, that the issues
+in [its/rules](its/README.md) are exactly the marked ones, `# NOSONAR`, ratings
+and remediation efforts, a changed profile and limit, a quality-gate condition on
+`gdscript_incomplete_files`, and strict mode. Not compared: the measures with
+other line-counting and complexity tools.
 
 The rules and metrics use lines, tokens, the parser tree and name scopes, but no
 types: Godot warnings that need types are not implemented. A passing
@@ -118,24 +118,57 @@ python3 scripts/check_docs.py
 
 The build has three modules: `gdscript-lexer` and `gdscript-parser` (no Sonar
 dependency), and `sonar-gdscript-plugin`, which bundles both and creates the
-development plugin JAR under `sonar-gdscript-plugin/target/`. Build success and
-sensor-fixture tests are not an end-to-end compatibility certification. The
-current development target is SonarQube Community Build **26.7.0.124771** (the
-free edition of SonarQube); an isolated server-plus-scanner smoke test is still
-required before a release.
+plugin JAR under `sonar-gdscript-plugin/target/`. With Docker, the server test
+runs against that JAR in a container of its own, which it removes at the end:
 
-## Installation boundary
+```sh
+python3 scripts/server_test.py --scanner docker
+```
 
-**Do not install the development JAR into an existing production server.**
-Use an isolated matching SonarQube instance and the procedure in
-[development and validation](docs/development.md). No source code, credentials,
-private project reports, engine binaries or generated caches should be committed.
+## Compatibility
+
+| | Tested | Notes |
+|---|---|---|
+| SonarQube Community Build | 26.7.0.124771 and 26.12.0.136340 | The plugin needs plugin API 13.8, so older builds may refuse to load it. |
+| SonarQube Server | — | Not tested. 2026.4 and later have the [plugin API](https://github.com/SonarSource/sonar-plugin-api#compatibility) it needs; the LTA 2026.1 does not. |
+| SonarScanner CLI | 8.5 | The scanner downloads its Java 21 runtime from the server. |
+| Godot | 4.7.2 syntax | See [supported Godot versions](#supported-godot-versions). |
+
+SonarQube for IDE does not load the plugin (`SonarLint-Supported: false`).
+
+## Install
+
+1. Build the JAR (above). Once a release is published, download the JAR from the
+   [releases](https://github.com/OREBRON/sonar-gdscript/releases) instead and
+   check it: `sha256sum --check sonar-gdscript-plugin-*.jar.sha256`, and
+   `gh attestation verify sonar-gdscript-plugin-*.jar --repo OREBRON/sonar-gdscript`
+   for proof that this repository's workflow built it.
+2. Copy it to `extensions/plugins/` of the SonarQube installation. Remove an
+   older `sonar-gdscript-plugin-*.jar` there; two versions stop the server from
+   starting.
+3. Restart the server. An administrator may have to accept the risk of
+   third-party plugins under Administration > Marketplace.
+4. Scan a project as shown below. To make a scan with unreadable files fail, add
+   the condition "GDScript incomplete files is greater than 0" to the quality
+   gate, or set `sonar.gdscript.failOnIncompleteAnalysis=true`.
+
+Try an upgrade on a test server first: new rules raise new issues, and a changed
+rule type moves a rating.
+
+## Settings
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `sonar.gdscript.file.suffixes` | `.gd` | Files that are GDScript. |
+| `sonar.gdscript.maxLineLength` | `120` | Limit of the `line-length` rule. |
+| `sonar.gdscript.failOnIncompleteAnalysis` | `false` | Fail the scan when a file cannot be fully analyzed. |
+
+The limits of the other rules are parameters in the quality profile
+([rules](docs/rules.md)).
 
 ## Try it on a disposable server
 
-These steps follow the [isolated integration gate](docs/development.md#isolated-integration-gate-required-before-release).
-The manual scans in [verification](docs/verification.md#first-server-scan-2026-11-03)
-used Community Build 26.7.0.124771 and SonarScanner CLI 8.3.
+To see the plugin on your own project before installing it for a team:
 
 1. Build the plugin from the repository root:
    `mvn --batch-mode --no-transfer-progress verify`. The JAR is
@@ -200,6 +233,11 @@ func check(done):
 The first is a vulnerability, the others are code smells. The messages are the
 rules' own; [its/rules](its/rules) holds a fixture for every rule, and
 [rules](docs/rules.md) describes what each rule reports and leaves out.
+
+## License
+
+[LGPL-3.0-only](LICENSE), which adds permissions to the [GPL](LICENSE.GPL).
+Report vulnerabilities as the [security policy](SECURITY.md) says.
 
 ## Read next
 

@@ -13,3 +13,5 @@ target/
 .vscode/
 *.iml
 .DS_Store
+dist/
+__pycache__/

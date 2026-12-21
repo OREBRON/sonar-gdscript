@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <parent><groupId>org.orebron</groupId><artifactId>sonar-gdscript-parent</artifactId><version>0.1.0-SNAPSHOT</version></parent>
+  <parent><groupId>org.orebron</groupId><artifactId>sonar-gdscript-parent</artifactId><version>1.0.0-SNAPSHOT</version></parent>
   <artifactId>sonar-gdscript-plugin</artifactId><packaging>sonar-plugin</packaging><name>GDScript</name>
-  <description>Independent line-based GDScript analyzer foundation</description>
+  <description>Rules, metrics, highlighting and duplication for GDScript, the language of the Godot engine</description>
   <dependencies>
     <dependency><groupId>org.orebron</groupId><artifactId>gdscript-lexer</artifactId></dependency>
     <dependency><groupId>org.orebron</groupId><artifactId>gdscript-parser</artifactId></dependency>
@@ -12,7 +12,13 @@
     <dependency><groupId>org.slf4j</groupId><artifactId>slf4j-nop</artifactId></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId></dependency>
   </dependencies>
-  <build><plugins>
+  <url>https://github.com/OREBRON/sonar-gdscript</url>
+  <build>
+  <resources>
+    <resource><directory>${project.basedir}/src/main/resources</directory></resource>
+    <resource><directory>${project.basedir}/..</directory><includes><include>LICENSE</include><include>LICENSE.GPL</include></includes><targetPath>META-INF</targetPath></resource>
+  </resources>
+  <plugins>
     <plugin><groupId>org.sonarsource.sonar-packaging-maven-plugin</groupId><artifactId>sonar-packaging-maven-plugin</artifactId><extensions>true</extensions><configuration><pluginKey>gdscript</pluginKey><pluginClass>org.orebron.gdscript.GDScriptPlugin</pluginClass><pluginApiMinVersion>13.8</pluginApiMinVersion><jreMinVersion>21</jreMinVersion><requiredForLanguages>gdscript</requiredForLanguages></configuration></plugin>
   </plugins></build>
 </project>

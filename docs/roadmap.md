@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-Each phase ends with its status on 2026-12-09; [verification](verification.md)
+Each phase ends with its status on 2026-12-22; [verification](verification.md)
 holds the evidence.
 
 ## Phase 0: native foundation
@@ -25,12 +25,9 @@ and pull request.
 
 Gate: repeatable real server-plus-scanner run; no fabricated API responses.
 
-Status: partly done, gate not passed. Four project scans and a rule-fixture
-scan ran by hand on one Community Build 26.7.0.124771 server with SonarScanner
-CLI 8.3; each Compute Engine task succeeded and every rule reported the expected
-lines, an inactive rule nothing. Missing: a scripted, repeatable run on a
-disposable instance, a threshold change on the server, and a scan of the current
-code (the last one used commit `93bfcd7`).
+Status: done, gate met. `scripts/server_test.py` does all of the above on a
+disposable container, and CI runs it on every push with Community Build 26.7 and
+26.12.
 
 ## Phase 2: parser-backed analysis
 - Choose parser in a separate ADR using modern Godot 4 syntax fixtures.
@@ -66,8 +63,11 @@ unused-parameter rules ship with stable IDs, rationale, NOSONAR and
 - Add release checksums, compatibility notes and reproducible packaging.
 - Add coverage only from genuine test execution and validated line mapping.
 
-Status: not started. No license is selected, and the only build is
-`0.1.0-SNAPSHOT`, without release checksums, a compatibility matrix or
-reproducible-build settings.
+Status: ready, nothing released. The license is LGPL-3.0-only and the JAR
+bundles no third-party code. CI tests two server versions with one scanner, JDK
+and Godot version each. `scripts/release_files.py` makes the same JAR from the
+same classes, with a checksum; the release workflow adds a build attestation and
+drafts the release ([development](development.md#release)). Coverage import is not
+started.
 
-No public release, delivery date or security certification is implied.
+No delivery date or security certification is implied.

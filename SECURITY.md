@@ -1,8 +1,12 @@
 # Security policy
 
-No supported production release exists yet. Do not post credentials, private game
-source or exploit-sensitive details in public issues. Contact the repository owner
-privately using an existing trusted channel; no dedicated inbox is established.
+## Report a vulnerability
+Use [GitHub's private form](https://github.com/OREBRON/sonar-gdscript/security/advisories/new);
+only the maintainers see the report. Do not post credentials, private game
+source or exploit details in public issues. A file that makes a scan hang, run
+out of memory or write misleading log lines counts as a vulnerability.
+
+Fixes go into the latest release only.
 
 ## Trust boundary
 Scanning source is not permission to execute it. Default analysis must not run

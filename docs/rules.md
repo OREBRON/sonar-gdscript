@@ -181,8 +181,8 @@ without one would add nothing, and the maintainability rating could not leave
 A. The values estimate one fix. They do not grow with the overshoot: a function
 far above the complexity limit costs as much as one just above it.
 `task-comment` costs nothing, because the tag marks planned work rather than a
-defect. `GDScriptRegistrationTest` checks that every rule has an effort; the
-resulting debt has not been read on a server yet.
+defect. `GDScriptRegistrationTest` checks that every rule has an effort, and the
+server test that the issues add up to debt and to both remediation efforts.
 
 | Effort | Rules |
 |---|---|
