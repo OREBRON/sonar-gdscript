@@ -11,6 +11,7 @@ import org.orebron.gdscript.lexer.Token;
 import org.orebron.gdscript.lexer.TokenKind;
 import org.orebron.gdscript.metrics.SizeMetrics;
 import org.orebron.gdscript.parser.GDScriptParser;
+import org.sonar.api.utils.MessageException;
 
 /** Each check with compliant and noncompliant code, at and just above its limit. */
 class ChecksTest {
@@ -301,7 +302,7 @@ class ChecksTest {
 
   @Test void rejectsInvalidLimits() {
     for (String value : new String[]{"0", "-1", "abc"}) {
-      assertThrows(IllegalArgumentException.class, () -> Limit.parse("nesting-depth.max", value, 3));
+      assertThrows(MessageException.class, () -> Limit.parse("nesting-depth.max", value, 3));
     }
     assertEquals(3, Limit.parse("nesting-depth.max", null, 3));
     assertEquals(5, Limit.parse("nesting-depth.max", " 5 ", 3));

@@ -26,6 +26,7 @@ import org.sonar.api.measures.FileLinesContextFactory;
 import org.sonar.scanner.plugin.api.impl.rule.ActiveRulesBuilder;
 import com.sonarsource.scanner.engine.sensor.test.fixtures.SensorContextTester;
 import org.sonar.api.rule.RuleKey;
+import org.sonar.api.utils.MessageException;
 import static org.junit.jupiter.api.Assertions.*;
 
 class GDScriptSensorTest {
@@ -104,7 +105,7 @@ class GDScriptSensorTest {
     for (String value : new String[]{"0", "-1", "abc", "2147483648"}) {
       var context = context("short", "gdscript", InputFile.Type.MAIN, true);
       context.settings().setProperty("sonar.gdscript.maxLineLength", value);
-      assertThrows(IllegalArgumentException.class, () -> execute(context));
+      assertThrows(MessageException.class, () -> execute(context));
     }
   }
 
@@ -312,7 +313,7 @@ class GDScriptSensorTest {
   @Test void strictModeFailsAfterPublishingEveryFile() {
     var context = goodAndBadFiles();
     context.settings().setProperty(GDScriptSensor.FAIL_ON_INCOMPLETE, "true");
-    var failure = assertThrows(IllegalStateException.class, () -> execute(context));
+    var failure = assertThrows(MessageException.class, () -> execute(context));
     assertTrue(failure.getMessage().contains("bad.gd"), failure.getMessage());
     assertEquals(1, measure(context, "good.gd", CoreMetrics.NCLOC_KEY));
     assertEquals(1, measure(context, "bad.gd", INCOMPLETE));
@@ -322,7 +323,7 @@ class GDScriptSensorTest {
     var context = activeRules("parsing-failure");
     context.settings().setProperty(GDScriptSensor.FAIL_ON_INCOMPLETE, "true");
     for (int i = 0; i < 25; i++) add(context, "broken" + i + ".gd", "var x = )\n", "gdscript", InputFile.Type.MAIN);
-    var failure = assertThrows(IllegalStateException.class, () -> execute(context));
+    var failure = assertThrows(MessageException.class, () -> execute(context));
     assertEquals(25, context.allIssues().size());
     assertEquals(25, context.allAnalysisErrors().size());
     assertTrue(failure.getMessage().startsWith("25 GDScript files"), failure.getMessage());
@@ -349,7 +350,7 @@ class GDScriptSensorTest {
     var context = context(false);
     context.fileSystem().add(file);
     context.settings().setProperty(GDScriptSensor.FAIL_ON_INCOMPLETE, "true");
-    var failure = assertThrows(IllegalStateException.class, () -> execute(context));
+    var failure = assertThrows(MessageException.class, () -> execute(context));
     var warnings = new ArrayList<String>();
     var incomplete = new GDScriptSensor.IncompleteFiles();
     incomplete.add(file, FileAnalysis.of(file, List.of(), () -> false).failure());
@@ -382,7 +383,7 @@ class GDScriptSensorTest {
     assertEquals(1, measure(context, "next.gd", CoreMetrics.NCLOC_KEY));
   }
 
-  /** An unexpected failure ends that file as FAILED, naming only the exception type; the analysis goes on. */
+  /** An unexpected failure ends that file as FAILED, naming only the exception type and the rule; the analysis goes on. */
   @Test void containsUnexpectedFailuresPerFile() {
     var file = TestInputFileBuilder.create("project", "crash.gd").setLanguage("gdscript").setType(InputFile.Type.MAIN)
         .setCharset(StandardCharsets.UTF_8).setContents("var a = 1\n").build();
@@ -398,7 +399,7 @@ class GDScriptSensorTest {
     };
     var analysis = FileAnalysis.of(file, List.of(new org.orebron.gdscript.checks.ActiveCheck(crashing, 0)), () -> false);
     assertFalse(analysis.complete());
-    assertEquals("Analysis failed: StackOverflowError", analysis.failure().message());
+    assertEquals("Analysis failed: StackOverflowError in rule crash", analysis.failure().message());
   }
 
   /** A check that cancels the scan stops the file before the next check; no FileAnalysis exists to publish. */
@@ -446,7 +447,7 @@ class GDScriptSensorTest {
   @Test void rejectsAnInvalidRuleParameter() {
     var context = activeRule("nesting-depth", "0");
     add(context, "sample.gd", "var a = 1\n", "gdscript", InputFile.Type.MAIN);
-    var error = assertThrows(IllegalArgumentException.class, () -> execute(context));
+    var error = assertThrows(MessageException.class, () -> execute(context));
     assertEquals("nesting-depth.max must be a positive integer", error.getMessage());
   }
 

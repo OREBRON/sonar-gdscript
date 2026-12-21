@@ -47,11 +47,28 @@ record FileAnalysis(InputFile file, List<Token> tokens, SizeMetrics size, Struct
       analysis = analyze(file, checks, cancelled);
     } catch (CancellationException e) {
       throw e;
+    } catch (RuleFailure e) {
+      analysis = failed(file, e.getCause().getClass().getSimpleName() + " in rule " + e.rule);
     } catch (RuntimeException | StackOverflowError e) {
-      // Only the type: the message may carry scanned text.
-      analysis = new FileAnalysis(file, List.of(), null, null, new Failure("Analysis failed: " + e.getClass().getSimpleName(), 0, 0), List.of());
+      analysis = failed(file, e.getClass().getSimpleName());
     }
     return analysis.withFailureIssue(checks);
+  }
+
+  /** Names only the exception's type and the rule: the exception's message may carry scanned text. */
+  private static FileAnalysis failed(InputFile file, String reason) {
+    return new FileAnalysis(file, List.of(), null, null, new Failure("Analysis failed: " + reason, 0, 0), List.of());
+  }
+
+  /** A bug in a rule, with the rule's key so that a user can report it or switch the rule off. */
+  private static final class RuleFailure extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+    private final String rule;
+
+    RuleFailure(String rule, Throwable cause) {
+      super(cause);
+      this.rule = rule;
+    }
   }
 
   /** Adds the parsing-failure issue when the file is incomplete and that rule is active (issue #14). */
@@ -97,7 +114,13 @@ record FileAnalysis(InputFile file, List<Token> tokens, SizeMetrics size, Struct
     var violations = new ArrayList<Violation>();
     for (ActiveCheck check : checks) {
       if (cancelled.getAsBoolean()) throw new CancellationException("GDScript checks were cancelled");
-      violations.addAll(check.run(source));
+      try {
+        violations.addAll(check.run(source));
+      } catch (CancellationException e) {
+        throw e;
+      } catch (RuntimeException | StackOverflowError e) {
+        throw new RuleFailure(check.check().key(), e);
+      }
     }
     return Checks.withPrecedence(violations);
   }

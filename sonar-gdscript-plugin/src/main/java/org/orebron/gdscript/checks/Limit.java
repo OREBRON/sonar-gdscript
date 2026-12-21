@@ -1,5 +1,7 @@
 package org.orebron.gdscript.checks;
 
+import org.sonar.api.utils.MessageException;
+
 /** A rule's positive integer parameter, such as a maximum. */
 public record Limit(String key, int defaultValue, String description) {
   /** A missing value means the default; an invalid one fails the analysis instead of being ignored. */
@@ -15,7 +17,7 @@ public record Limit(String key, int defaultValue, String description) {
     return parsed;
   }
 
-  private static IllegalArgumentException invalid(String setting, Throwable cause) {
-    return new IllegalArgumentException(setting + " must be a positive integer", cause);
+  private static MessageException invalid(String setting, Throwable cause) {
+    return MessageException.of(setting + " must be a positive integer", cause);
   }
 }

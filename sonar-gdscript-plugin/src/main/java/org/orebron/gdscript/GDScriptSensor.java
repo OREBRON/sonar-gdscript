@@ -16,6 +16,7 @@ import org.sonar.api.batch.sensor.SensorContext;
 import org.sonar.api.batch.sensor.SensorDescriptor;
 import org.sonar.api.issue.NoSonarFilter;
 import org.sonar.api.measures.FileLinesContextFactory;
+import org.sonar.api.utils.MessageException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -101,7 +102,8 @@ public final class GDScriptSensor implements Sensor {
       if (remaining > 0) log.warn("{} more GDScript files were analyzed incompletely", remaining);
       if (failOnIncomplete && total > 0) {
         String names = diagnostics.stream().map(Diagnostic::file).collect(Collectors.joining(", "));
-        throw new IllegalStateException(total + " GDScript files were analyzed incompletely and " + FAIL_ON_INCOMPLETE
+        // The scanner prints a MessageException as one line, without the stack trace of a plugin bug.
+        throw MessageException.of(total + " GDScript files were analyzed incompletely and " + FAIL_ON_INCOMPLETE
             + " is true: " + names);
       }
     }
